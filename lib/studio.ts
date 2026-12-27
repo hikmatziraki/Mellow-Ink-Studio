@@ -143,7 +143,8 @@ const seedImages: ArtworkImage[] = (
 ).map((seed) => ({
   ...seed,
   id: `seed-img-${seed.position}`,
-  collection_id: null,
+  // the two sets: everything printed is Paper, the two wallpapers are Screens
+  collection_id: seed.study === "wallpaper" ? "seed-col-2" : "seed-col-1",
   type: "free" as ImageKind,
   button_url: null,
   price_label: null,
@@ -155,7 +156,8 @@ const seedCollections: Collection[] = [
     id: "seed-col-1",
     slug: "paper",
     title: "Paper",
-    description: "Calendars and trackers, one page a month.",
+    description:
+      "Five pages to print: a calendar, a tracker, a weekly planner, three prints and a sheet of stickers.",
     cover_image_id: "seed-img-1",
     position: 1,
   },
@@ -163,7 +165,7 @@ const seedCollections: Collection[] = [
     id: "seed-col-2",
     slug: "screens",
     title: "Screens",
-    description: "The same line, for a phone and a desk.",
+    description: "Two wallpapers, one for a phone and one for a desk. Save the file, set it as wallpaper.",
     cover_image_id: "seed-img-6",
     position: 2,
   },
