@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtPlate } from "@/components/ink/art-plate";
+import { ShareRow } from "@/components/ink/share-row";
 import { TrackedLink } from "@/components/tracked-link";
 import {
   fileKind,
@@ -72,6 +73,8 @@ export default async function PiecePage({ params }: Params) {
 
   const set = collections.find((c) => c.id === image.collection_id);
   const file = publicAssetUrl(image.download_path);
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mellowink.vercel.app").replace(/\/$/, "");
+  const pageUrl = `${siteUrl}/p/${image.slug}`;
   const siblings = all.filter((i) => i.id !== image.id).slice(0, 3);
 
   return (
@@ -121,6 +124,8 @@ export default async function PiecePage({ params }: Params) {
               <p className="type-meta">The file goes up on the first of the month.</p>
             )}
           </div>
+
+          <ShareRow url={pageUrl} title={`${image.title} · MellowInk Studio`} />
 
           <dl className="mt-10 border-t border-ink/10">
             {facts(image).map(([label, value]) => (

@@ -49,30 +49,30 @@ export async function requestUploadTicket(input: {
   size: number;
 }): Promise<UploadTicket> {
   const allowed = FOLDERS[input.folder];
-  if (!allowed) return { ok: false, error: "پوشه‌ی درست نیست." };
+  if (!allowed) return { ok: false, error: "That folder is not right." };
 
   const ext = extensionOf(input.name);
   if (!allowed.includes(ext)) {
-    return { ok: false, error: `فقط این نوع فایل‌ها: ${allowed.join("، ")}` };
+    return { ok: false, error: `Only these file types: ${allowed.join(", ")}` };
   }
   if (!Number.isFinite(input.size) || input.size <= 0) {
-    return { ok: false, error: "فایل خالی است." };
+    return { ok: false, error: "The file is empty." };
   }
   if (input.size > MAX_BYTES) {
-    return { ok: false, error: "حجم فایل بیشتر از ۲۵ مگابایت است." };
+    return { ok: false, error: "The file is larger than 25 MB." };
   }
 
   const sb = await supabaseAuth();
-  if (!sb) return { ok: false, error: "Supabase وصل نیست." };
+  if (!sb) return { ok: false, error: "Supabase is not connected." };
   const {
     data: { user },
   } = await sb.auth.getUser();
-  if (!user) return { ok: false, error: "وارد نشده‌اید. یک بار دیگر وارد شوید." };
+  if (!user) return { ok: false, error: "You are not signed in. Sign in again." };
 
   const path = `${input.folder}/${Date.now()}-${safeName(input.name)}`;
   const { data, error } = await sb.storage.from("public").createSignedUploadUrl(path);
   if (error || !data) {
-    return { ok: false, error: `بلیت آپلود ساخته نشد: ${error?.message ?? "دلیل نامعلوم"}` };
+    return { ok: false, error: `The upload ticket was not created: ${error?.message ?? "no reason given"}` };
   }
 
   // The token is the whole permission: it names one path, and it expires.

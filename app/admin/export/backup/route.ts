@@ -17,12 +17,12 @@ const EVENT_LIMIT = 20000;
 export async function GET() {
   const user = await currentAdmin();
   if (!user) {
-    return new Response("ورود لازم است.", { status: 401 });
+    return new Response("Sign in first.", { status: 401 });
   }
 
   const db = supabaseAdmin() ?? (await supabaseAuth());
   if (!db) {
-    return new Response("Supabase وصل نیست.", { status: 501 });
+    return new Response("Supabase is not connected.", { status: 501 });
   }
 
   const dump: Record<string, unknown> = {};

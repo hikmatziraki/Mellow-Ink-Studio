@@ -30,7 +30,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Motion · Supabase (P
 | `/about`                 | The studio and the cat                                                    |
 | `/privacy`               | What is collected, why, and how to have it deleted                        |
 | `/affiliate-disclosure`  | Plain-language affiliate / Amazon Associate statement                     |
-| `/admin`                 | Owner-only, in Dari and RTL: edit the printables and the picks, see counts |
+| `/admin`                 | Owner only, in English: edit the printables and the picks, see the counts |
 
 Data lives in four tables the site actually uses: `images`, `collections`, `picks`, `subscribers`,
 plus `events` for counts.
@@ -94,9 +94,9 @@ The check reads page text and the `alt`, `title`, `content`, `aria-label` and `p
 attributes, plus the copy in the database when a Supabase key is present. URLs, file paths and
 browser directives such as `width=device-width` are exempt, because the brief exempts them.
 
-### The panel, in Dari
+### The panel, in English
 
-`/admin` is the whole studio in one place, right to left:
+`/admin` is the whole studio in one place, left to right like the rest of the site:
 
 | What | Where | How it works |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ All of them are documented in `.env.example`. The important rule:
 | `rose`    | `#DDA99D` | Underlines and hairlines, never text    |
 | `neutral` | `#E9DED5` | Separators                              |
 
-- **Headings** Jost, **body** Nunito Sans, **admin** Vazirmatn. The first two are self-hosted via
+- **Headings** Jost, **body** Nunito Sans, the panel the same two. Both are self-hosted via
   `@fontsource` (no Google Fonts request, no layout shift, no third-party font CDN).
 - Contrast, measured: ink on paper 14.2:1, muted on paper 4.9:1, red on paper 8.0:1. `muted` drops
   under 4.5 on cream, so body text there is ink.

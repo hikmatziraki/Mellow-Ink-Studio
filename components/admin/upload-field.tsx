@@ -34,7 +34,7 @@ export function UploadField({
 
   async function pick(file: File) {
     setState("working");
-    setMessage("بلیت آپلود گرفته می‌شود…");
+    setMessage("Asking storage for a ticket…");
 
     const ticket = await requestUploadTicket({ folder, name: file.name, size: file.size });
     if (!ticket.ok) {
@@ -46,11 +46,11 @@ export function UploadField({
     const sb = supabaseBrowser();
     if (!sb) {
       setState("error");
-      setMessage("Supabase در مرورگر وصل نیست.");
+      setMessage("Supabase is not connected in this browser.");
       return;
     }
 
-    setMessage("فایل به فضای ذخیره‌سازی می‌رود…");
+    setMessage("Sending the file to storage…");
     const { error } = await sb.storage
       .from("public")
       .uploadToSignedUrl(ticket.path, ticket.token, file, {
@@ -60,19 +60,19 @@ export function UploadField({
 
     if (error) {
       setState("error");
-      setMessage(`آپلود نشد: ${error.message}`);
+      setMessage(`Upload failed: ${error.message}`);
       return;
     }
 
     setPath(ticket.path);
     setState("done");
-    setMessage(`رفت: ${ticket.path}`);
+    setMessage(`Saved as ${ticket.path}`);
     if (inputRef.current) inputRef.current.value = "";
   }
 
   return (
     <div className="block">
-      <label htmlFor={inputId} className="font-heading text-[11px] tracking-[0.06em] text-ink/70">
+      <label htmlFor={inputId} className="font-heading text-[10.5px] tracking-[0.06em] text-ink/70">
         {label}
       </label>
 
@@ -87,15 +87,15 @@ export function UploadField({
           const file = event.target.files?.[0];
           if (file) void pick(file);
         }}
-        className="mt-1 w-full rounded-lg border border-ink/20 bg-paper px-2 py-2 text-[12.5px] file:mr-2 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1.5 file:font-heading file:text-[11px] file:text-paper focus:border-red focus:outline-none"
+        className="mt-0.5 w-full rounded-lg border border-ink/20 bg-paper px-2 py-1.5 text-[12px] file:mr-2 file:rounded-full file:border-0 file:bg-ink file:px-2.5 file:py-1 file:font-heading file:text-[10.5px] file:text-paper focus:border-red focus:outline-none"
       />
 
-      {hint && <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">{hint}</p>}
+      {hint && <p className="mt-1 text-[10px] leading-relaxed text-ink/60">{hint}</p>}
 
       {state !== "idle" && (
         <p
           role="status"
-          className={`mt-1 break-all text-[10.5px] leading-relaxed ${
+          className={`mt-1 break-all text-[10px] leading-relaxed ${
             state === "error" ? "text-red" : "text-ink/70"
           }`}
         >
@@ -104,7 +104,7 @@ export function UploadField({
       )}
 
       {path && state !== "done" && (
-        <p className="mt-1 break-all text-[10.5px] text-ink/60">فایل فعلی: {path}</p>
+        <p className="mt-1 break-all text-[10px] text-ink/60">Current file: {path}</p>
       )}
 
       {path && (
@@ -114,9 +114,9 @@ export function UploadField({
             setPath("");
             setState("idle");
           }}
-          className="mt-1.5 min-h-8 rounded-full border border-ink/20 px-2.5 text-[10.5px]"
+          className="mt-1 min-h-7 rounded-full border border-ink/20 px-2 text-[10px]"
         >
-          برداشتن فایل
+          Remove file
         </button>
       )}
     </div>

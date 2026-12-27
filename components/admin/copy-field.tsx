@@ -43,7 +43,7 @@ export function CopyField({
           onClick={copy}
           className="min-h-8 rounded-full border border-ink/20 px-2.5 text-[10.5px]"
         >
-          {state === "done" ? "کپی شد" : state === "failed" ? "دستی بردارید" : "کپی"}
+          {state === "done" ? "Copied" : state === "failed" ? "Select it by hand" : "Copy"}
         </button>
       </div>
       <textarea
@@ -57,7 +57,7 @@ export function CopyField({
           mono ? "text-left [font-family:ui-monospace,monospace]" : ""
         }`}
       />
-      <p className="text-[10px] text-ink/50">{value.length} نویسه</p>
+      <p className="text-[10px] text-ink/50">{value.length} characters</p>
     </div>
   );
 }

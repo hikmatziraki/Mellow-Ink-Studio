@@ -7,6 +7,7 @@ import { UploadField } from "@/components/admin/upload-field";
 import {
   AdminNav,
   Checkbox,
+  Extra,
   Field,
   ItemList,
   Notice,
@@ -15,14 +16,7 @@ import {
   Shell,
   Stat,
 } from "@/components/admin/ui";
-import {
-  dailySeries,
-  kabulDay,
-  kabulMoment,
-  pageRows,
-  peak,
-  totals,
-} from "@/lib/admin-stats";
+import { dailySeries, kabulDay, kabulMoment, pageRows, peak, totals } from "@/lib/admin-stats";
 import {
   signOut,
   saveImage,
@@ -36,18 +30,18 @@ import type { Pick } from "@/lib/database.types";
 import type { ArtworkImage } from "@/lib/studio";
 
 export const metadata: Metadata = {
-  title: "پنل استودیو",
+  title: "Studio panel",
   robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
 
 const STUDY_LABELS: Record<string, string> = {
-  calendar: "تقویم / برنامه",
-  tracker: "ردیاب عادت",
-  wallpaper: "والپیپر",
-  print: "چاپ هنری",
-  sticker: "برگه استیکر",
+  calendar: "Calendar",
+  tracker: "Habit tracker",
+  wallpaper: "Wallpaper",
+  print: "Print",
+  sticker: "Sticker sheet",
 };
 
 export default async function AdminPage() {
@@ -55,9 +49,9 @@ export default async function AdminPage() {
     return (
       <Shell>
         <Notice>
-          Supabase وصل نیست. <code>NEXT_PUBLIC_SUPABASE_URL</code> و{" "}
-          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> را در <code>.env.local</code> بگذارید و سرور
-          را دوباره راه بیندازید.
+          Supabase is not connected. Put <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code> and restart the
+          server.
         </Notice>
       </Shell>
     );
@@ -67,9 +61,9 @@ export default async function AdminPage() {
   if (!user) {
     return (
       <Shell>
-        <p className="font-heading text-[11px] tracking-[0.22em] text-red">بخش خصوصی</p>
-        <h1 className="mt-2 font-heading text-[26px]">پنل استودیو</h1>
-        <p className="mt-2 text-[13.5px] text-ink/70">فقط صاحب استودیو می‌تواند وارد شود.</p>
+        <p className="font-heading text-[11px] tracking-[0.22em] text-red">Private</p>
+        <h1 className="mt-2 font-heading text-[26px]">Studio panel</h1>
+        <p className="mt-2 text-[13.5px] text-ink/70">Only the studio owner can sign in.</p>
         <AdminLogin />
       </Shell>
     );
@@ -99,65 +93,72 @@ export default async function AdminPage() {
     <Shell wide>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-heading text-[11px] tracking-[0.22em] text-red">وارد شده‌اید</p>
-          <h1 className="mt-1 font-heading text-[26px]">پنل استودیو</h1>
+          <p className="font-heading text-[11px] tracking-[0.22em] text-red">Signed in</p>
+          <h1 className="mt-1 font-heading text-[26px]">Studio panel</h1>
           <p className="text-[13px] text-ink/70">{user.email}</p>
         </div>
         <form action={signOut}>
           <button className="min-h-10 rounded-full border border-ink/20 px-4 font-heading text-[11px] tracking-[0.12em]">
-            خروج
+            Sign out
           </button>
         </form>
       </div>
 
       <AdminNav active="/admin" />
 
-      {/* ── آمار، به وقت کابل ─────────────────────────────────────────── */}
+      {/* ── the numbers, in Kabul time ────────────────────────────────── */}
       <section className="mt-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-heading text-[11px] tracking-[0.2em] text-ink/70">
-            آمار به وقت کابل
+            Numbers in Kabul time
           </h2>
           <p className="text-[10.5px] text-ink/60">
-            امروز {today}
-            {lastEvent ? `، آخرین رویداد ${kabulMoment(lastEvent)}` : ""}
+            Today {today}
+            {lastEvent ? `, last event ${kabulMoment(lastEvent)}` : ""}
           </p>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="بازدید صفحه" value={sum.views} />
-          <Stat label="دانلود" value={sum.downloads} />
-          <Stat label="کلیک بیرونی" value={sum.clicks} />
-          <Stat label="امروز" value={todayBucket ? todayBucket.views + todayBucket.downloads : 0} note="بازدید و دانلود" />
+          <Stat label="Page views" value={sum.views} />
+          <Stat label="Downloads" value={sum.downloads} />
+          <Stat label="Outbound clicks" value={sum.clicks} />
+          <Stat
+            label="Today"
+            value={todayBucket ? todayBucket.views + todayBucket.downloads : 0}
+            note="views and downloads"
+          />
         </div>
 
         <div className="mt-4 rounded-lg border border-ink/12 p-3">
           <div className="flex items-end justify-between gap-1">
             {last14.map((day) => {
-              const height = Math.max(2, Math.round(((day.views + day.downloads + day.clicks + day.signups) / ceiling) * 64));
+              const height = Math.max(
+                2,
+                Math.round(((day.views + day.downloads + day.clicks + day.signups) / ceiling) * 64),
+              );
               return (
                 <div key={day.key} className="flex flex-1 flex-col items-center gap-1">
                   <span
                     className={`w-full rounded-sm ${day.key === today ? "bg-red" : "bg-ink/25"}`}
                     style={{ height }}
-                    title={`${day.label}: ${day.views} بازدید، ${day.downloads} دانلود، ${day.clicks} کلیک`}
+                    title={`${day.label}: ${day.views} views, ${day.downloads} downloads, ${day.clicks} clicks`}
                   />
                   <span className="text-[8px] text-ink/45">{day.key.slice(-2)}</span>
                 </div>
               );
             })}
           </div>
-          <p className="mt-2 text-[10px] text-ink/55">۱۴ روز آخر. امروز سرخ است.</p>
+          <p className="mt-2 text-[10px] text-ink/55">The last 14 days. Today is red.</p>
         </div>
 
-        <table className="mt-4 w-full text-right text-[12.5px]">
+        <table className="mt-4 w-full text-left text-[12.5px]">
           <thead>
             <tr className="border-b border-ink/12 text-ink/70">
-              <th className="py-1.5 font-normal">روز</th>
-              <th className="py-1.5 font-normal">بازدید</th>
-              <th className="py-1.5 font-normal">دانلود</th>
-              <th className="py-1.5 font-normal">کلیک</th>
-              <th className="py-1.5 font-normal">مشترک</th>
+              <th className="py-1.5 font-normal">Day</th>
+              <th className="py-1.5 font-normal">Views</th>
+              <th className="py-1.5 font-normal">Downloads</th>
+              <th className="py-1.5 font-normal">Clicks</th>
+              <th className="py-1.5 font-normal">Signups</th>
             </tr>
           </thead>
           <tbody>
@@ -174,13 +175,13 @@ export default async function AdminPage() {
         </table>
 
         {top.length > 0 && (
-          <table className="mt-5 w-full text-right text-[12.5px]">
+          <table className="mt-5 w-full text-left text-[12.5px]">
             <thead>
               <tr className="border-b border-ink/12 text-ink/70">
-                <th className="py-1.5 font-normal">صفحه</th>
-                <th className="py-1.5 font-normal">بازدید</th>
-                <th className="py-1.5 font-normal">دانلود</th>
-                <th className="py-1.5 font-normal">کلیک</th>
+                <th className="py-1.5 font-normal">Page</th>
+                <th className="py-1.5 font-normal">Views</th>
+                <th className="py-1.5 font-normal">Downloads</th>
+                <th className="py-1.5 font-normal">Clicks</th>
               </tr>
             </thead>
             <tbody>
@@ -205,10 +206,10 @@ export default async function AdminPage() {
         )}
       </section>
 
-      {/* ── صفحه‌ها ───────────────────────────────────────────────────── */}
+      {/* ── pages ─────────────────────────────────────────────────────── */}
       <Panel
-        title="صفحه‌ها"
-        hint="هر صفحه‌ی رایگان یک ردیف در جدول images است. فایل را از گوشی مستقیم در فضای ذخیره‌سازی بگذارید یا مسیر فایل داخل سایت را بنویسید. اگر فایل خالی بماند، دکمه‌ی دانلود روی سایت نمی‌آید."
+        title="Pages"
+        hint="Every free page is one row in the images table. Send the file from your phone or type the path inside the site. If the file stays empty, the download button does not appear on the site."
       >
         <ItemList
           items={(images ?? []) as ArtworkImage[]}
@@ -222,86 +223,88 @@ export default async function AdminPage() {
                 href={`/admin/pins/${f.slug}`}
                 className="min-h-8 rounded-full border border-ink/20 px-2.5 text-[10.5px] leading-8"
               >
-                کیت پین
+                Pin Kit
               </Link>
               <Link
                 href={`/p/${f.slug}`}
                 className="min-h-8 rounded-full border border-ink/20 px-2.5 text-[10.5px] leading-8"
               >
-                دیدن روی سایت
+                See the page
               </Link>
             </>
           )}
           renderFields={(f) => (
             <>
-              <Field label="عنوان" name="title" defaultValue={f?.title} required />
+              <Field label="Title" name="title" defaultValue={f?.title} required />
               <Field
-                label="نشانی صفحه (انگلیسی)"
+                label="Page address (English)"
                 name="slug"
                 defaultValue={f?.slug}
                 placeholder="january-2027"
                 required
               />
               <Field
-                label="توضیح یک‌خطی"
+                label="One line description"
                 name="description"
                 defaultValue={f?.description ?? ""}
                 textarea
               />
               <Field
-                label="متن جایگزین تصویر (برای دسترس‌پذیری)"
+                label="Image alt text (for screen readers)"
                 name="alt_text"
                 defaultValue={f?.alt_text ?? ""}
               />
               <Select
-                label="نوع طرح"
+                label="Kind of piece"
                 name="study"
                 defaultValue={f?.study ?? "calendar"}
                 options={Object.keys(STUDY_LABELS)}
                 render={(o) => STUDY_LABELS[o] ?? o}
               />
               <Field
-                label="ترتیب"
+                label="Order"
                 name="position"
                 type="number"
                 defaultValue={String(f?.position ?? 0)}
               />
-              <Field
-                label="مسیر پیش‌نمایش"
-                name="preview_path"
-                defaultValue={f?.preview_path ?? ""}
-                placeholder="/previews/january-2027.png"
-              />
-              <UploadField
-                label="یا تصویر پیش‌نمایش را از گوشی بفرستید"
-                folder="previews"
-                targetName="preview_upload_path"
-                accept="image/*"
-                defaultValue={f?.preview_path ?? ""}
-                hint="PNG، JPG یا WebP، تا ۲۵ مگابایت. مستقیم به فضای ذخیره‌سازی می‌رود."
-              />
-              <Field
-                label="مسیر فایل دانلود"
-                name="download_path"
-                defaultValue={f?.download_path ?? ""}
-                placeholder="/files/january-2027.pdf"
-              />
-              <UploadField
-                label="یا فایل دانلود را از گوشی بفرستید"
-                folder="files"
-                targetName="download_upload_path"
-                defaultValue={f?.download_path ?? ""}
-                hint="PDF یا PNG، تا ۲۵ مگابایت. مستقیم به فضای ذخیره‌سازی می‌رود."
-              />
+              <Extra>
+                <Field
+                  label="Preview path"
+                  name="preview_path"
+                  defaultValue={f?.preview_path ?? ""}
+                  placeholder="/previews/january-2027.png"
+                />
+                <Field
+                  label="Download path"
+                  name="download_path"
+                  defaultValue={f?.download_path ?? ""}
+                  placeholder="/files/january-2027.pdf"
+                />
+                <UploadField
+                  label="Or send the preview from your phone"
+                  folder="previews"
+                  targetName="preview_upload_path"
+                  accept="image/*"
+                  defaultValue={f?.preview_path ?? ""}
+                  hint="PNG, JPG or WebP, up to 25 MB. Goes straight to storage."
+                />
+                <UploadField
+                  label="Or send the download file from your phone"
+                  folder="files"
+                  targetName="download_upload_path"
+                  defaultValue={f?.download_path ?? ""}
+                  hint="PDF or PNG, up to 25 MB. Goes straight to storage."
+                />
+              </Extra>
             </>
           )}
         />
       </Panel>
 
-      {/* ── پیشنهادها ────────────────────────────────────────────────── */}
+      {/* ── picks ─────────────────────────────────────────────────────── */}
       <Panel
-        title="پیشنهادها"
-        hint="فقط لینک مستقیم فروشگاه. اگر لینک آمازون است، تیک بزنید تا متن افشاگری کنارش بیاید."
+        title="Picks"
+        hint="A shop link and your own words about it. If the link is an Amazon one, tick the box so the disclosure line sits next to it."
       >
         <ItemList
           items={(picks ?? []) as Pick[]}
@@ -311,32 +314,34 @@ export default async function AdminPage() {
           labelOf={(k) => `${k.title} · ${k.category}`}
           renderFields={(k) => (
             <>
-              <Field label="عنوان" name="title" defaultValue={k?.title} required />
-              <Field label="نشانی صفحه" name="slug" defaultValue={k?.slug} required />
+              <Field label="Title" name="title" defaultValue={k?.title} required />
+              <Field label="Page address" name="slug" defaultValue={k?.slug} required />
               <Field
-                label="ترتیب"
+                label="Order"
                 name="sort_order"
                 type="number"
                 defaultValue={String(k?.sort_order ?? 0)}
               />
-              <Field label="نام فروشگاه" name="store" defaultValue={k?.store ?? ""} />
+              <Field label="Shop name" name="store" defaultValue={k?.store ?? ""} />
               <Select
-                label="دسته"
+                label="Category"
                 name="category"
                 defaultValue={k?.category ?? "other"}
                 options={["planner", "frame", "supply", "other"]}
                 render={(o) => o}
               />
-              <Field label="لینک فروشگاه (https)" name="url" defaultValue={k?.url} required />
-              <Field label="توضیح شما" name="note" defaultValue={k?.note} textarea required />
-              <Checkbox label="لینک آمازون است" name="is_amazon" defaultChecked={k?.is_amazon} />
-              <UploadField
-                label="تصویر (اختیاری)"
-                folder="picks"
-                targetName="pick_upload_path"
-                accept="image/*"
-                defaultValue={k?.image_path ?? ""}
-              />
+              <Field label="Shop link (https)" name="url" defaultValue={k?.url} required />
+              <Field label="Your note" name="note" defaultValue={k?.note} textarea required />
+              <Checkbox label="This is an Amazon link" name="is_amazon" defaultChecked={k?.is_amazon} />
+              <Extra>
+                <UploadField
+                  label="Image, if you have one"
+                  folder="picks"
+                  targetName="pick_upload_path"
+                  accept="image/*"
+                  defaultValue={k?.image_path ?? ""}
+                />
+              </Extra>
             </>
           )}
         />

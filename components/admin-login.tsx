@@ -10,7 +10,7 @@ export function AdminLogin() {
     <form action={action} className="mt-6 max-w-sm space-y-3">
       <div>
         <label htmlFor="email" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
-          ایمیل
+          Email
         </label>
         <input
           id="email"
@@ -23,7 +23,7 @@ export function AdminLogin() {
       </div>
       <div>
         <label htmlFor="password" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
-          گذرواژه
+          Password
         </label>
         <input
           id="password"
@@ -44,7 +44,7 @@ export function AdminLogin() {
         disabled={pending}
         className="min-h-11 w-full rounded-full bg-ink font-heading text-[12px] tracking-[0.04em] text-paper disabled:opacity-50"
       >
-        {pending ? "در حال ورود…" : "ورود"}
+        {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>
   );

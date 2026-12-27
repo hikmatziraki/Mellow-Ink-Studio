@@ -12,7 +12,7 @@ export function PasswordForm() {
     <form action={action} className="mt-4 max-w-sm space-y-3">
       <div>
         <label htmlFor="current" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
-          گذرواژه‌ی فعلی
+          Current password
         </label>
         <input
           id="current"
@@ -25,7 +25,7 @@ export function PasswordForm() {
       </div>
       <div>
         <label htmlFor="next" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
-          گذرواژه‌ی نو (دست کم ۸ نویسه)
+          New password (at least 8 characters)
         </label>
         <input
           id="next"
@@ -39,7 +39,7 @@ export function PasswordForm() {
       </div>
       <div>
         <label htmlFor="again" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
-          تکرار گذرواژه‌ی نو
+          The new password again
         </label>
         <input
           id="again"
@@ -61,7 +61,7 @@ export function PasswordForm() {
         disabled={pending}
         className="min-h-11 w-full rounded-full bg-ink font-heading text-[12px] tracking-[0.04em] text-paper disabled:opacity-50"
       >
-        {pending ? "در حال عوض کردن…" : "عوض کردن گذرواژه"}
+        {pending ? "Changing…" : "Change password"}
       </button>
     </form>
   );

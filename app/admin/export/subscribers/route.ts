@@ -16,7 +16,7 @@ function cell(value: string | null): string {
 export async function GET() {
   const user = await currentAdmin();
   if (!user) {
-    return new Response("ورود لازم است.", { status: 401 });
+    return new Response("Sign in first.", { status: 401 });
   }
 
   const sb = await supabaseAuth();
@@ -26,7 +26,7 @@ export async function GET() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return new Response(`فهرست خوانده نشد: ${error.message}`, { status: 500 });
+    return new Response(`The list could not be read: ${error.message}`, { status: 500 });
   }
 
   const header = ["email", "joined_kabul", "joined_utc", "source", "consent"];

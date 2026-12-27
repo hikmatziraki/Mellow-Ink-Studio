@@ -6,7 +6,7 @@ import { kabulMoment } from "@/lib/admin-stats";
 import { deleteSubscriber } from "../actions";
 
 export const metadata: Metadata = {
-  title: "مشترکین",
+  title: "Subscribers",
   robots: { index: false, follow: false },
 };
 
@@ -26,9 +26,9 @@ export default async function SubscribersPage() {
     return (
       <Shell>
         <Notice>
-          برای دیدن این صفحه باید وارد شوید.{" "}
+          Sign in to see this page.{" "}
           <Link href="/admin" className="underline decoration-ink/30">
-            رفتن به پنل
+            Go to the panel
           </Link>
         </Notice>
       </Shell>
@@ -46,43 +46,42 @@ export default async function SubscribersPage() {
 
   return (
     <Shell wide>
-      <p className="font-heading text-[11px] tracking-[0.22em] text-red">فهرست ایمیل</p>
-      <h1 className="mt-1 font-heading text-[24px]">مشترکین</h1>
+      <p className="font-heading text-[11px] tracking-[0.22em] text-red">Email list</p>
+      <h1 className="mt-1 font-heading text-[24px]">Subscribers</h1>
       <p className="mt-1 text-[12.5px] text-ink/65">
-        {list.length} نفر. زمان‌ها به وقت کابل است. فقط کسانی که خودشان اجازه داده‌اند اینجا هستند.
+        {list.length} {list.length === 1 ? "person" : "people"}. Times are Kabul time. Everyone here
+        said yes to the monthly page.
       </p>
 
       <AdminNav active="/admin/subscribers" />
 
       {error && (
         <div className="mt-5">
-          <Notice>فهرست خوانده نشد: {error.message}</Notice>
+          <Notice>The list could not be read: {error.message}</Notice>
         </div>
       )}
 
       <Panel
-        title="خروجی"
-        hint="فایل CSV را می‌توانید در اکسل یا گوگل‌شیت باز کنید. یک ستون ایمیل، یک ستون زمان، یک ستون منبع."
+        title="Export"
+        hint="The CSV opens in Excel or Google Sheets. One column for the email, one for the day it joined, one for where it came from."
       >
         <Link
           href="/admin/export/subscribers"
           className="inline-flex min-h-10 items-center rounded-full bg-ink px-5 font-heading text-[11px] text-paper"
         >
-          گرفتن فایل CSV
+          Get the CSV
         </Link>
       </Panel>
 
-      <Panel title="فهرست" hint="اگر کسی خواست از فهرست بیرون برود، همین‌جا حذفش کنید.">
+      <Panel title="The list" hint="If someone asks to leave, delete them here.">
         {list.length === 0 ? (
-          <p className="text-[13px] text-ink/70">هنوز هیچ‌کس ثبت نشده است.</p>
+          <p className="text-[13px] text-ink/70">Nobody has signed up yet.</p>
         ) : (
           <ul className="divide-y divide-ink/8">
             {list.map((sub) => (
               <li key={sub.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div className="min-w-0">
-                  <p dir="ltr" className="truncate text-left text-[13px]">
-                    {sub.email}
-                  </p>
+                  <p className="truncate text-[13px]">{sub.email}</p>
                   <p className="text-[10.5px] text-ink/60">
                     {kabulMoment(sub.created_at)}
                     {sub.source ? ` · ${sub.source}` : ""}
@@ -91,7 +90,7 @@ export default async function SubscribersPage() {
                 <form action={deleteSubscriber}>
                   <input type="hidden" name="id" value={sub.id} />
                   <button className="min-h-8 rounded-full border border-red/30 px-2.5 text-[10.5px] text-red">
-                    حذف
+                    Delete
                   </button>
                 </form>
               </li>

@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+/**
+ * Take the page with you.
+ *
+ * On a phone the share sheet is the honest way to send a link: it lists
+ * WhatsApp, Telegram, Messages, whatever the person actually uses. On a desk
+ * where there is no share sheet, the same button copies the address instead.
+ */
+export function ShareRow({ url, title }: { url: string; title: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed" | "shared">("idle");
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
+
+  function settle(next: "copied" | "failed" | "shared") {
+    setState(next);
+    window.setTimeout(() => setState("idle"), 2600);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      settle("copied");
+    } catch {
+      settle("failed");
+    }
+  }
+
+  async function share() {
+    if (!canShare) {
+      await copy();
+      return;
+    }
+    try {
+      await navigator.share({ title, url });
+      settle("shared");
+    } catch {
+      /* the person closed the share sheet: nothing to report */
+    }
+  }
+
+  const message =
+    state === "copied"
+      ? "Link copied. Paste it wherever you like."
+      : state === "shared"
+        ? "Sent."
+        : state === "failed"
+          ? "The browser said no. The address is in the bar above, ready to select."
+          : "";
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={copy}
+          className="min-h-11 rounded-[3px] border border-ink/25 px-4 font-heading text-[11.5px] tracking-[0.04em] transition-colors hover:border-ink/50"
+        >
+          Copy link
+        </button>
+        {canShare && (
+          <button
+            type="button"
+            onClick={share}
+            className="min-h-11 rounded-[3px] border border-ink/25 px-4 font-heading text-[11.5px] tracking-[0.04em] transition-colors hover:border-ink/50"
+          >
+            Share
+          </button>
+        )}
+      </div>
+
+      <p aria-live="polite" className="mt-2 min-h-4 text-[12px] text-ink/70">
+        {message}
+      </p>
+    </div>
+  );
+}

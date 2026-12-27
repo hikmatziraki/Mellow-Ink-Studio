@@ -326,8 +326,8 @@ body {
   }
 }
 
-/* ── admin (RTL, Dari) ──────────────────────────────────────────────── */
+/* ── the panel reads left to right, in English ──────────────────────── */
 
-[dir="rtl"] {
-  font-family: "Vazirmatn", var(--font-body);
+[dir="ltr"] {
+  font-family: var(--font-body);
 }
