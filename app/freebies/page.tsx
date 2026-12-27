@@ -43,12 +43,16 @@ export default async function FreebiesPage() {
                   : "grid gap-4 border-t border-ink/10 pt-6 sm:grid-cols-[minmax(0,7.5rem)_1fr] sm:items-center sm:gap-6"
               }
             >
-              <div>
+              <Link href={`/p/${item.slug}`} className="block">
                 <ArtPlate image={item} ratio={i === 0 ? "4/5" : "1/1"} priority={i === 0} />
-              </div>
+              </Link>
 
               <figcaption>
-                <p className={i === 0 ? "type-h2" : "type-h3"}>{item.title}</p>
+                <p className={i === 0 ? "type-h2" : "type-h3"}>
+                  <Link href={`/p/${item.slug}`} className="ink-link text-ink">
+                    {item.title}
+                  </Link>
+                </p>
                 <p className="type-body mt-1.5 max-w-[30rem]">{item.description}</p>
 
                 <div className="mt-3">
@@ -77,10 +81,12 @@ export default async function FreebiesPage() {
           <div className="mt-5 flex flex-wrap items-start gap-5">
             {forPhone.map((item, i) => (
               <figure key={item.id} className={i === 0 ? "w-32 shrink-0" : "w-24 shrink-0"}>
-                <ArtPlate image={item} ratio="9/16" />
-                <figcaption className="mt-1.5">
-                  <p className="text-[0.82rem] leading-snug text-ink/70">{item.title}</p>
-                </figcaption>
+                <Link href={`/p/${item.slug}`} className="block">
+                  <ArtPlate image={item} ratio="9/16" />
+                  <figcaption className="mt-1.5 text-[0.85rem] leading-snug text-ink/70">
+                    {item.title}
+                  </figcaption>
+                </Link>
               </figure>
             ))}
             {forPhone[0] && (

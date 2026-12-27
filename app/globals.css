@@ -174,12 +174,16 @@ body {
 }
 
 .btn-line {
-  border: 1px solid rgba(21, 19, 24, 0.22);
+  border: 1.5px solid rgba(21, 19, 24, 0.55);
   color: var(--color-ink);
 }
 .btn-line:hover {
   border-color: var(--color-red);
   color: var(--color-red);
+}
+.btn-line:disabled,
+.btn-line[aria-disabled="true"] {
+  border-color: rgba(21, 19, 24, 0.3);
 }
 
 /* a quiet text link with an ink underline that thickens */

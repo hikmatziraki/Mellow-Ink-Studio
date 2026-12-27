@@ -197,7 +197,7 @@ function Sheet({ day, foot, torn = false }: { day: CalendarDay; foot: string; to
           <p className="font-heading text-[0.66rem] tracking-[0.16em] text-ink/70 uppercase">
             {day.weekday}
           </p>
-          <p className="mt-0.5 font-heading text-[0.58rem] tracking-[0.14em] text-ink/30 uppercase">
+          <p className="mt-0.5 font-heading text-[0.62rem] tracking-[0.14em] text-ink/70 uppercase">
             {foot}
           </p>
         </div>

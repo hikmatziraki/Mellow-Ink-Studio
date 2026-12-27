@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { getImages } from "@/lib/studio";
 
 const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pieces = await getImages();
   const now = new Date();
   const routes: { path: string; priority: number; freq: "daily" | "weekly" | "monthly" | "yearly" }[] = [
     { path: "/", priority: 1, freq: "weekly" },
@@ -16,10 +18,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/affiliate-disclosure", priority: 0.3, freq: "yearly" },
   ];
 
-  return routes.map((r) => ({
+  const pages = routes.map((r) => ({
     url: `${base}${r.path}`,
     lastModified: now,
     changeFrequency: r.freq,
     priority: r.priority,
   }));
+
+  const piecesPages = pieces.map((piece) => ({
+    url: `${base}/p/${piece.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: piece.type === "free" ? 0.8 : 0.7,
+  }));
+
+  return [...pages, ...piecesPages];
 }

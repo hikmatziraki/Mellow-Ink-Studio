@@ -40,7 +40,7 @@ export default async function AdminPage() {
   if (!user) {
     return (
       <Shell>
-        <p className="font-heading text-[10px] tracking-[0.22em] text-red uppercase">private area</p>
+        <p className="font-heading text-[11px] tracking-[0.22em] text-red uppercase">private area</p>
         <h1 className="mt-2 font-heading text-[26px]">Studio admin</h1>
         <p className="mt-2 text-[13.5px] text-ink/60">Only the studio owner can sign in.</p>
         <AdminLogin />
@@ -63,9 +63,9 @@ export default async function AdminPage() {
     <Shell wide>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-heading text-[10px] tracking-[0.22em] text-red uppercase">signed in</p>
+          <p className="font-heading text-[11px] tracking-[0.22em] text-red uppercase">signed in</p>
           <h1 className="mt-1 font-heading text-[26px]">Studio admin</h1>
-          <p className="text-[12px] text-ink/50">{user.email}</p>
+          <p className="text-[13px] text-ink/70">{user.email}</p>
         </div>
         <form action={signOut}>
           <button className="min-h-10 rounded-full border border-ink/20 px-4 font-heading text-[11px] tracking-[0.12em] uppercase">
@@ -76,7 +76,7 @@ export default async function AdminPage() {
 
       {/* ── Stats ───────────────────────────────────────────────────── */}
       <section className="mt-8">
-        <h2 className="font-heading text-[11px] tracking-[0.2em] text-ink/50 uppercase">
+        <h2 className="font-heading text-[11px] tracking-[0.2em] text-ink/70 uppercase">
           Downloads &amp; clicks
         </h2>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -88,7 +88,7 @@ export default async function AdminPage() {
         {stats.top.length > 0 && (
           <table className="mt-4 w-full text-left text-[12.5px]">
             <thead>
-              <tr className="border-b border-ink/12 text-ink/45">
+              <tr className="border-b border-ink/12 text-ink/70">
                 <th className="py-1.5 font-normal">Item</th>
                 <th className="py-1.5 text-right font-normal">Downloads</th>
                 <th className="py-1.5 text-right font-normal">Clicks</th>
@@ -235,7 +235,7 @@ function Stat({ label, value, note }: { label: string; value: number; note?: str
   return (
     <div className="rounded-lg border border-ink/12 px-3 py-2.5">
       <p className="font-heading text-[20px] tabular-nums">{value}</p>
-      <p className="text-[10px] tracking-[0.12em] text-ink/45 uppercase">{label}</p>
+      <p className="text-[11px] tracking-[0.12em] text-ink/70 uppercase">{label}</p>
       {note && <p className="text-[9px] text-ink/35">{note}</p>}
     </div>
   );
@@ -253,7 +253,7 @@ function Panel({
   return (
     <section className="mt-10">
       <h2 className="font-heading text-[18px]">{title}</h2>
-      <p className="mt-1 text-[12px] leading-relaxed text-ink/50">{hint}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-ink/70">{hint}</p>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -280,7 +280,7 @@ function Field({
     "mt-1 w-full rounded-lg border border-ink/20 bg-paper px-3 text-[14px] focus:border-red focus:outline-none";
   return (
     <label className="block">
-      <span className="font-heading text-[10px] tracking-[0.14em] text-ink/50 uppercase">{label}</span>
+      <span className="font-heading text-[11px] tracking-[0.14em] text-ink/70 uppercase">{label}</span>
       {textarea ? (
         <textarea
           name={name}
@@ -317,7 +317,7 @@ function Select({
 }) {
   return (
     <label className="block">
-      <span className="font-heading text-[10px] tracking-[0.14em] text-ink/50 uppercase">{label}</span>
+      <span className="font-heading text-[11px] tracking-[0.14em] text-ink/70 uppercase">{label}</span>
       <select
         name={name}
         defaultValue={defaultValue}
@@ -371,7 +371,7 @@ function ItemList<T extends { id: string; is_published: boolean }>({
   return (
     <div className="space-y-3">
       <details className="rounded-lg border border-ink/15 bg-blush/25 p-3">
-        <summary className="cursor-pointer font-heading text-[12px] tracking-[0.1em] uppercase">
+        <summary className="cursor-pointer font-heading text-[13px] tracking-[0.1em] uppercase">
           + Add new
         </summary>
         <form action={action} className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -392,7 +392,7 @@ function ItemList<T extends { id: string; is_published: boolean }>({
             <div className="flex items-center gap-2">
               <span
                 className={`rounded-full px-2 py-0.5 font-heading text-[9px] tracking-[0.12em] uppercase ${
-                  item.is_published ? "bg-blush text-red" : "bg-ink/8 text-ink/45"
+                  item.is_published ? "bg-blush text-red" : "bg-ink/8 text-ink/70"
                 }`}
               >
                 {item.is_published ? "live" : "hidden"}
@@ -414,7 +414,7 @@ function ItemList<T extends { id: string; is_published: boolean }>({
           </div>
 
           <details className="mt-2">
-            <summary className="cursor-pointer text-[11px] tracking-[0.08em] text-ink/50 uppercase">
+            <summary className="cursor-pointer text-[11px] tracking-[0.08em] text-ink/70 uppercase">
               Edit
             </summary>
             <form action={action} className="mt-2 grid gap-2.5 sm:grid-cols-2">

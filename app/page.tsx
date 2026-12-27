@@ -95,12 +95,12 @@ export default async function HomePage() {
         {heroFree && (
           <div className="mt-6 grid gap-8 sm:grid-cols-[1.2fr_0.8fr] sm:gap-10">
             <figure>
-              <Link href="/freebies" className="block">
+              <Link href={`/p/${heroFree.slug}`} className="block">
                 <ArtPlate image={heroFree} ratio="4/5" priority />
               </Link>
               <figcaption className="mt-2.5 border-t border-ink/12 pt-2">
                 <span className="type-h3">{heroFree.title}</span>
-                <span className="type-meta ml-2 text-ink/60">Free PDF, A4 or US Letter</span>
+                <span className="type-meta ml-2">Free PDF, A4 or US Letter</span>
               </figcaption>
               <p className="type-meta mt-1.5 max-w-[27rem]">{heroFree.description}</p>
             </figure>
@@ -108,7 +108,7 @@ export default async function HomePage() {
             <div className="flex flex-col gap-5 sm:pt-1">
               {restFree.map((item) => (
                 <figure key={item.id} className="flex gap-4 border-t border-ink/10 pt-4">
-                  <Link href="/freebies" className="w-20 shrink-0 sm:w-24">
+                  <Link href={`/p/${item.slug}`} className="w-20 shrink-0 sm:w-24">
                     <ArtPlate image={item} ratio="1/1" />
                   </Link>
                   <figcaption className="min-w-0">
@@ -137,7 +137,7 @@ export default async function HomePage() {
 
           <div className="mt-6 grid gap-4 sm:grid-cols-[1.35fr_1fr] sm:gap-6">
             {shelf[0] && (
-              <Link href="/freebies" className="block">
+              <Link href={`/p/${shelf[0].slug}`} className="block">
                 <ArtPlate image={shelf[0]} ratio="4/5" />
                 <p className="mt-2 border-t border-ink/10 pt-1.5 text-[0.8rem] text-ink/70">
                   {shelf[0].title}
@@ -147,7 +147,7 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-1 sm:gap-5 sm:pt-1">
               {shelf.slice(1, 3).map((item) => (
-                <Link key={item.id} href="/freebies" className="block">
+                <Link key={item.id} href={`/p/${item.slug}`} className="block">
                   <ArtPlate image={item} ratio="1/1" />
                   <p className="mt-2 border-t border-ink/10 pt-1.5 text-[0.8rem] text-ink/70">
                     {item.title}
@@ -168,7 +168,9 @@ export default async function HomePage() {
         <section className="section">
           <div className="wrap grid gap-7 sm:grid-cols-2 sm:items-center sm:gap-12">
             <div className="-mx-[var(--gutter)] sm:order-2 sm:mx-0 sm:ml-6">
-              <ArtPlate image={featured} ratio="4/5" />
+              <Link href={`/p/${featured.slug}`} className="block">
+                <ArtPlate image={featured} ratio="4/5" />
+              </Link>
             </div>
             <div className="sm:order-1">
               <h2 className="type-h1">{featured.title}</h2>

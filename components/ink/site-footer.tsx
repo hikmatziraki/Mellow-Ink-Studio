@@ -17,7 +17,7 @@ export function SiteFooter() {
               {SITE.email}
             </a>
           </div>
-          <CatMark className="mt-1 h-6 w-9 shrink-0 text-ink/30" />
+          <CatMark className="mt-1 h-6 w-9 shrink-0 text-ink/45" />
         </div>
 
         <div className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-3">

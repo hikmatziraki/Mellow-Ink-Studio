@@ -25,6 +25,8 @@ export type ArtworkImage = {
   price_label: string | null;
   preview_path: string | null;
   preview_small_path: string | null;
+  /** public PDF/PNG in the `public` storage bucket, when the file exists */
+  download_path: string | null;
   is_published: boolean;
   position: number;
   /** placeholder drawing to show while no file is uploaded yet */
@@ -57,6 +59,7 @@ const seedImages: ArtworkImage[] = [
     price_label: null,
     preview_path: null,
     preview_small_path: null,
+    download_path: null,
     is_published: true,
     position: 1,
     study: "calendar",
@@ -74,6 +77,7 @@ const seedImages: ArtworkImage[] = [
     price_label: null,
     preview_path: null,
     preview_small_path: null,
+    download_path: null,
     is_published: true,
     position: 2,
     study: "tracker",
@@ -91,6 +95,7 @@ const seedImages: ArtworkImage[] = [
     price_label: null,
     preview_path: null,
     preview_small_path: null,
+    download_path: null,
     is_published: true,
     position: 3,
     study: "wallpaper",
@@ -98,7 +103,7 @@ const seedImages: ArtworkImage[] = [
   {
     id: "seed-img-4",
     slug: "slow-days-print-set",
-    title: "Slow Days — three prints",
+    title: "Slow Days: three prints",
     description:
       "Three small prints: the sleeping cat, a kettle, and one long breath. Posted flat from the studio.",
     alt_text: "Three small line-art prints laid out on a warm paper background",
@@ -109,6 +114,7 @@ const seedImages: ArtworkImage[] = [
     price_label: "$32",
     preview_path: null,
     preview_small_path: null,
+    download_path: null,
     is_published: true,
     position: 4,
     study: "print",
@@ -126,6 +132,7 @@ const seedImages: ArtworkImage[] = [
     price_label: "$9",
     preview_path: null,
     preview_small_path: null,
+    download_path: null,
     is_published: true,
     position: 5,
     study: "sticker",
@@ -206,8 +213,14 @@ const seedPicks: Pick[] = [
 
 const STUDIES: Study[] = ["calendar", "tracker", "wallpaper", "print", "sticker"];
 
-function inferStudy(kind: string): Study {
-  return (STUDIES as string[]).includes(kind) ? (kind as Study) : "print";
+export function isStudy(value: unknown): value is Study {
+  return typeof value === "string" && (STUDIES as string[]).includes(value);
+}
+
+/** The drawing belongs to the artwork row now; fall back for older rows. */
+function studyFor(row: { study?: unknown; type?: string }): Study {
+  if (isStudy(row.study)) return row.study;
+  return row.type === "free" ? "calendar" : "print";
 }
 
 export async function getImages(): Promise<ArtworkImage[]> {
@@ -215,15 +228,23 @@ export async function getImages(): Promise<ArtworkImage[]> {
   if (!sb) return seedImages;
   const { data, error } = await sb
     .from("images")
-    .select("id,slug,title,description,alt_text,tags,collection_id,type,button_url,price_label,preview_path,preview_small_path,is_published,position")
+    .select(
+      "id,slug,title,description,alt_text,tags,collection_id,type,button_url,price_label,preview_path,preview_small_path,download_path,is_published,position,study",
+    )
     .eq("is_published", true)
     .order("position", { ascending: true });
   if (error) return seedImages;
   if (!data?.length) return seedImages;
   return (data as Omit<ArtworkImage, "study">[]).map((row) => ({
     ...row,
-    study: inferStudy(String((row as { type?: string }).type ?? "")),
+    study: studyFor(row as { study?: unknown; type?: string }),
   }));
+}
+
+/** One piece, by slug, for its own page. */
+export async function getImageBySlug(slug: string): Promise<ArtworkImage | null> {
+  const all = await getImages();
+  return all.find((image) => image.slug === slug) ?? null;
 }
 
 export async function getCollections(): Promise<Collection[]> {

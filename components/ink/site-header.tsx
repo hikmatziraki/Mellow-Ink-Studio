@@ -12,7 +12,7 @@ export function SiteHeader() {
             <span className="font-heading text-[0.95rem] font-medium tracking-[0.1em] text-ink uppercase">
               {SITE.short}
             </span>
-            <span className="hidden font-heading text-[0.62rem] tracking-[0.3em] text-ink/60 uppercase sm:inline">
+            <span className="hidden font-heading text-[0.62rem] tracking-[0.3em] text-ink/70 uppercase sm:inline">
               Studio
             </span>
           </span>

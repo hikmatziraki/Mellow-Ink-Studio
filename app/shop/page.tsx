@@ -42,11 +42,17 @@ export default async function ShopPage() {
                 }`}
               >
                 <figure className={flipped ? "sm:ml-4" : "sm:mr-4"}>
-                  <ArtPlate image={item} ratio="4/5" />
+                  <Link href={`/p/${item.slug}`} className="block">
+                    <ArtPlate image={item} ratio="4/5" />
+                  </Link>
                 </figure>
 
                 <div>
-                  <h2 className="type-h1">{item.title}</h2>
+                  <h2 className="type-h1">
+                    <Link href={`/p/${item.slug}`} className="ink-link text-ink">
+                      {item.title}
+                    </Link>
+                  </h2>
                   <p className="type-body mt-2.5 max-w-[26rem]">{item.description}</p>
 
                   <p className="type-meta mt-3">

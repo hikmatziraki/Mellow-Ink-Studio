@@ -174,6 +174,13 @@ export async function getPicks(): Promise<Pick[]> {
 }
 
 /** Public URL for a storage object in the `freebies` bucket. */
+/** Files in the current `public` bucket (free PDFs and PNGs). */
+export function publicAssetUrl(path: string | null): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base || !path) return null;
+  return `${base}/storage/v1/object/public/public/${path.replace(/^\/+/, "")}`;
+}
+
 export function publicFileUrl(path: string | null): string | null {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base || !path) return null;

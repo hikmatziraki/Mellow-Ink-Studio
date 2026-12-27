@@ -68,7 +68,7 @@ export function SignupSlip() {
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-h-11 flex-1 rounded-[8px] border border-ink/18 bg-paper px-3.5 text-[16px] placeholder:text-ink/30 focus:border-red focus:outline-none"
+          className="min-h-11 flex-1 rounded-[8px] border border-ink/50 bg-paper px-3.5 text-[16px] text-ink placeholder:text-ink/55 focus:border-red focus:outline-none"
         />
         <button type="submit" disabled={!consent || state === "sending"} className="btn btn-ink disabled:opacity-40">
           {state === "sending" ? "Sending…" : "Join"}
@@ -88,7 +88,7 @@ export function SignupSlip() {
         />
       </div>
 
-      <label className="mt-3 flex cursor-pointer items-start gap-2 text-[0.78rem] leading-relaxed text-ink/60">
+      <label className="mt-3 flex cursor-pointer items-start gap-2 text-[0.82rem] leading-relaxed text-ink/70">
         <input
           type="checkbox"
           checked={consent}
