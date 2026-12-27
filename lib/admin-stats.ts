@@ -136,3 +136,87 @@ export function totals(events: EventLike[]) {
 export function peak(buckets: DayBucket[]): number {
   return Math.max(1, ...buckets.map((b) => b.views + b.downloads + b.clicks + b.signups));
 }
+
+/* ── where the visits came from ───────────────────────────────────────── */
+
+export type SourceEvent = {
+  type: string;
+  referrer_host?: string | null;
+  utm_source?: string | null;
+};
+
+export type SourceRow = { label: string; visits: number };
+
+/**
+ * One name per place a visit came from.
+ *
+ * A tag on the link wins, because the studio put it there on purpose. Next comes
+ * the host the browser reported. Anything else is a visit with no trail, and
+ * that is called Direct, not invented into a channel.
+ */
+const KNOWN: Record<string, string> = {
+  "pinterest.com": "Pinterest",
+  "www.pinterest.com": "Pinterest",
+  "pinterest.co.uk": "Pinterest",
+  "instagram.com": "Instagram",
+  "l.instagram.com": "Instagram",
+  "facebook.com": "Facebook",
+  "l.facebook.com": "Facebook",
+  "lm.facebook.com": "Facebook",
+  "t.co": "X",
+  "x.com": "X",
+  "twitter.com": "X",
+  "t.me": "Telegram",
+  "telegram.org": "Telegram",
+  "web.telegram.org": "Telegram",
+  "whatsapp.com": "WhatsApp",
+  "chat.whatsapp.com": "WhatsApp",
+  "linkedin.com": "LinkedIn",
+  "lnkd.in": "LinkedIn",
+  "google.com": "Google",
+  "www.google.com": "Google",
+  "bing.com": "Bing",
+  "duckduckgo.com": "DuckDuckGo",
+  "reddit.com": "Reddit",
+  "tumblr.com": "Tumblr",
+  "youtube.com": "YouTube",
+  "threads.net": "Threads",
+  "bsky.app": "Bluesky",
+};
+
+export function sourceLabel(event: SourceEvent): string {
+  const tagged = event.utm_source?.trim().toLowerCase();
+  if (tagged) {
+    if (tagged === "pin" || tagged === "pinterest") return "Pinterest";
+    if (tagged === "share") return "Shared link";
+    if (tagged === "link") return "Shared link";
+    if (tagged === "newsletter" || tagged === "email") return "Email";
+    return tagged.charAt(0).toUpperCase() + tagged.slice(1);
+  }
+
+  const host = event.referrer_host?.trim().toLowerCase();
+  if (!host) return "Direct";
+  const clean = host.replace(/^www\./, "");
+  return KNOWN[host] ?? KNOWN[clean] ?? clean;
+}
+
+/** Visits per source, busiest first, Direct kept because it is a real answer. */
+export function sourceRows(events: SourceEvent[]): SourceRow[] {
+  const map = new Map<string, number>();
+  for (const event of events) {
+    if (event.type !== "page_view") continue;
+    const label = sourceLabel(event);
+    map.set(label, (map.get(label) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([label, visits]) => ({ label, visits }))
+    .sort((a, b) => b.visits - a.visits);
+}
+
+/** The tag the studio puts on a link it hands out, so the visit can be named later. */
+export function taggedUrl(url: string, source: string, medium: string): string {
+  const shape = new URL(url);
+  shape.searchParams.set("utm_source", source);
+  shape.searchParams.set("utm_medium", medium);
+  return shape.toString();
+}

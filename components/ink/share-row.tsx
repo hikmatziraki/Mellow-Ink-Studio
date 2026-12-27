@@ -9,6 +9,14 @@ import { useEffect, useState } from "react";
  * WhatsApp, Telegram, Messages, whatever the person actually uses. On a desk
  * where there is no share sheet, the same button copies the address instead.
  */
+/** The tag that tells the panel a visit arrived through a shared link. */
+function tagged(url: string) {
+  const shape = new URL(url);
+  shape.searchParams.set("utm_source", "share");
+  shape.searchParams.set("utm_medium", "link");
+  return shape.toString();
+}
+
 export function ShareRow({ url, title }: { url: string; title: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed" | "shared">("idle");
   const [canShare, setCanShare] = useState(false);
@@ -37,7 +45,7 @@ export function ShareRow({ url, title }: { url: string; title: string }) {
       return;
     }
     try {
-      await navigator.share({ title, url });
+      await navigator.share({ title, url: tagged(url) });
       settle("shared");
     } catch {
       /* the person closed the share sheet: nothing to report */
@@ -76,6 +84,9 @@ export function ShareRow({ url, title }: { url: string; title: string }) {
 
       <p aria-live="polite" className="mt-2 min-h-4 text-[12px] text-ink/70">
         {message}
+      </p>
+      <p className="mt-1 text-[11px] leading-relaxed text-ink/55">
+        Links sent with Share carry a small tag, so the visit shows up in the studio numbers.
       </p>
     </div>
   );

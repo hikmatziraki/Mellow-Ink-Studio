@@ -16,7 +16,15 @@ import {
   Shell,
   Stat,
 } from "@/components/admin/ui";
-import { dailySeries, kabulDay, kabulMoment, pageRows, peak, totals } from "@/lib/admin-stats";
+import {
+  dailySeries,
+  kabulDay,
+  kabulMoment,
+  pageRows,
+  peak,
+  sourceRows,
+  totals,
+} from "@/lib/admin-stats";
 import {
   signOut,
   saveImage,
@@ -73,10 +81,20 @@ export default async function AdminPage() {
   const [{ data: images }, { data: picks }, { data: events }] = await Promise.all([
     sb!.from("images").select("*").order("position", { ascending: true }),
     sb!.from("picks").select("*").order("sort_order", { ascending: true }),
-    sb!.from("events").select("type,slug,created_at").order("created_at", { ascending: false }).limit(5000),
+    sb!
+      .from("events")
+      .select("type,slug,created_at,referrer_host,utm_source")
+      .order("created_at", { ascending: false })
+      .limit(5000),
   ]);
 
-  const rows = (events ?? []) as { type: string; slug: string | null; created_at: string }[];
+  const rows = (events ?? []) as {
+    type: string;
+    slug: string | null;
+    created_at: string;
+    referrer_host: string | null;
+    utm_source: string | null;
+  }[];
   const now = new Date();
   const today = kabulDay(now);
   const last14 = dailySeries(rows, 14, now);
@@ -84,6 +102,8 @@ export default async function AdminPage() {
   const sum = totals(rows);
   const todayBucket = last14.find((day) => day.key === today);
   const top = pageRows(rows).slice(0, 8);
+  const sources = sourceRows(rows).slice(0, 8);
+  const sourcesTotal = sources.reduce((sum, row) => sum + row.visits, 0);
   // A page view is recorded by path, a download by piece. Only a piece has a Pin Kit.
   const pieceSlugs = new Set(((images ?? []) as ArtworkImage[]).map((item) => item.slug));
   const ceiling = peak(last14);
@@ -174,8 +194,43 @@ export default async function AdminPage() {
           </tbody>
         </table>
 
+        <div className="mt-6">
+          <h3 className="font-heading text-[11px] tracking-[0.18em] text-ink/70">
+            Where the visits came from
+          </h3>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
+            A link with a tag on it is named by its tag. Otherwise the browser says which site sent
+            the visitor. A visit with no trail is called Direct, because that is what it is.
+          </p>
+          {sources.length === 0 ? (
+            <p className="mt-2 text-[12.5px] text-ink/60">No visits recorded yet.</p>
+          ) : (
+            <table className="mt-2 w-full text-left text-[12.5px]">
+              <tbody>
+                {sources.map((row) => {
+                  const share = sourcesTotal ? Math.round((row.visits / sourcesTotal) * 100) : 0;
+                  return (
+                    <tr key={row.label} className="border-b border-ink/6">
+                      <td className="py-1.5">{row.label}</td>
+                      <td className="py-1.5 tabular-nums">{row.visits}</td>
+                      <td className="py-1.5 text-ink/60 tabular-nums">{share}%</td>
+                      <td className="w-1/3 py-1.5">
+                        <span
+                          aria-hidden
+                          className="block h-1.5 rounded-sm bg-ink/20"
+                          style={{ width: `${Math.max(4, share)}%` }}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+
         {top.length > 0 && (
-          <table className="mt-5 w-full text-left text-[12.5px]">
+          <table className="mt-6 w-full text-left text-[12.5px]">
             <thead>
               <tr className="border-b border-ink/12 text-ink/70">
                 <th className="py-1.5 font-normal">Page</th>

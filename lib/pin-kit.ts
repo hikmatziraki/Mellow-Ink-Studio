@@ -103,7 +103,8 @@ export function pinKit(input: {
     description,
     alt: clip(`${input.altText}, a ${kind} from MellowInk Studio`, 480),
     hashtags: tags.join(" "),
-    link: `${input.siteUrl}/p/${input.slug}`,
+    // The tag is what lets the panel say "this visit came from Pinterest".
+    link: `${input.siteUrl}/p/${input.slug}?utm_source=pinterest&utm_medium=pin`,
     imageLink: input.imageUrl ?? "",
     board: BOARD_WORDS[input.study] ?? "Free printables",
     note:

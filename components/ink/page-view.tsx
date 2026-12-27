@@ -31,14 +31,21 @@ export function PageView() {
     }
 
     const params = new URLSearchParams(window.location.search);
+    let ref: string | null = null;
+    try {
+      ref = document.referrer ? new URL(document.referrer).hostname : null;
+    } catch {
+      ref = null;
+    }
+
     track({
       type: "page_view",
       slug: pathname.replace(/^\//, "") || "home",
-      meta: {
-        path: pathname,
-        ref: document.referrer ? new URL(document.referrer).hostname : null,
-        utm: params.get("utm_source"),
-      },
+      path: pathname,
+      ref,
+      utmSource: params.get("utm_source"),
+      utmMedium: params.get("utm_medium"),
+      meta: { path: pathname, ref, utm: params.get("utm_source") },
     });
   }, [pathname]);
 

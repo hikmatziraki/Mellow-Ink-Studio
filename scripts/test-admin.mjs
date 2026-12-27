@@ -87,6 +87,46 @@ check("a quiet week still produces a peak of at least one", () => {
   assert.equal(stats.peak(stats.dailySeries([], 7, new Date("2026-12-27T12:00:00Z"))), 1);
 });
 
+/* ── where the visits came from ───────────────────────────────────────── */
+
+check("a tagged link is named by its tag", () => {
+  assert.equal(stats.sourceLabel({ type: "page_view", utm_source: "pinterest" }), "Pinterest");
+  assert.equal(
+    stats.sourceLabel({ type: "page_view", utm_source: "share", referrer_host: "google.com" }),
+    "Shared link",
+  );
+});
+
+check("a known host is named, an unknown one is shown as it is", () => {
+  assert.equal(stats.sourceLabel({ type: "page_view", referrer_host: "l.facebook.com" }), "Facebook");
+  assert.equal(stats.sourceLabel({ type: "page_view", referrer_host: "www.instagram.com" }), "Instagram");
+  assert.equal(stats.sourceLabel({ type: "page_view", referrer_host: "example.org" }), "example.org");
+});
+
+check("a visit with no trail is called Direct, not invented", () => {
+  assert.equal(stats.sourceLabel({ type: "page_view", referrer_host: null, utm_source: null }), "Direct");
+});
+
+check("sources are counted from page views only, busiest first", () => {
+  const rows = stats.sourceRows([
+    { type: "page_view", utm_source: "pinterest" },
+    { type: "page_view", utm_source: "pinterest" },
+    { type: "page_view", referrer_host: "google.com" },
+    { type: "page_view" },
+    { type: "download", utm_source: "pinterest" },
+  ]);
+  assert.deepEqual(rows, [
+    { label: "Pinterest", visits: 2 },
+    { label: "Google", visits: 1 },
+    { label: "Direct", visits: 1 },
+  ]);
+});
+
+check("a tag is added without breaking the address", () => {
+  const tagged = stats.taggedUrl("https://mellowink.vercel.app/p/the-week", "share", "link");
+  assert.equal(tagged, "https://mellowink.vercel.app/p/the-week?utm_source=share&utm_medium=link");
+});
+
 /* ── The Pin Kit ──────────────────────────────────────────────────────── */
 
 const base = {
@@ -119,9 +159,12 @@ check("the title and description stay inside the pin limits", () => {
   assert.ok(kit.description.length <= 480, `description was ${kit.description.length}`);
 });
 
-check("the destination link points at the piece and keeps its slug", () => {
+check("the destination link points at the piece and carries its source tag", () => {
   const kit = pins.pinKit(base);
-  assert.equal(kit.link, "https://mellowink.vercel.app/p/sleeping-cat-tracker");
+  assert.equal(
+    kit.link,
+    "https://mellowink.vercel.app/p/sleeping-cat-tracker?utm_source=pinterest&utm_medium=pin",
+  );
   assert.equal(kit.imageLink, "https://mellowink.vercel.app/previews/sleeping-cat-tracker.png");
 });
 
