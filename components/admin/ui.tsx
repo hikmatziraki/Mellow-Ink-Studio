@@ -38,6 +38,7 @@ const NAV = [
   { href: "/admin/subscribers", label: "مشترکین" },
   { href: "/admin/export/subscribers", label: "خروجی CSV" },
   { href: "/admin/export/backup", label: "پشتیبان" },
+  { href: "/admin/password", label: "گذرواژه" },
 ] as const;
 
 export function AdminNav({ active }: { active: string }) {

@@ -185,3 +185,41 @@ export async function deleteSubscriber(formData: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/admin/subscribers");
 }
+
+/* ── گذرواژه ─────────────────────────────────────────────────────────── */
+
+export type PasswordResult = { ok: boolean; message: string };
+
+/**
+ * Changing the password asks for the current one first. A session cookie on its
+ * own is not enough to lock the owner out of her own studio.
+ */
+export async function changePassword(
+  _prev: PasswordResult | null,
+  formData: FormData,
+): Promise<PasswordResult> {
+  const sb = await supabaseAuth();
+  if (!sb) return { ok: false, message: "Supabase وصل نیست." };
+  const {
+    data: { user },
+  } = await sb.auth.getUser();
+  if (!user?.email) return { ok: false, message: "وارد نشده‌اید." };
+
+  const current = str(formData, "current");
+  const next = str(formData, "next");
+  const again = str(formData, "again");
+
+  if (!current) return { ok: false, message: "گذرواژه‌ی فعلی را بنویسید." };
+  if (next.length < 8) return { ok: false, message: "گذرواژه‌ی نو باید دست کم ۸ نویسه باشد." };
+  if (next !== again) return { ok: false, message: "دو گذرواژه‌ی نو یکسان نیستند." };
+  if (next === current) return { ok: false, message: "گذرواژه‌ی نو با گذرواژه‌ی فعلی یکی است." };
+
+  const check = await sb.auth.signInWithPassword({ email: user.email, password: current });
+  if (check.error) return { ok: false, message: "گذرواژه‌ی فعلی درست نیست." };
+
+  const { error } = await sb.auth.updateUser({ password: next });
+  if (error) return { ok: false, message: `عوض نشد: ${error.message}` };
+
+  revalidatePath("/admin");
+  return { ok: true, message: "گذرواژه عوض شد. از این به بعد با گذرواژه‌ی نو وارد شوید." };
+}

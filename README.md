@@ -104,6 +104,7 @@ browser directives such as `width=device-width` are exempt, because the brief ex
 | Pin Kit | `/admin/pins/<slug>` | Title, description, alt text, hashtags, destination link and image link for one piece, each with a copy button. The copy is built from the studio's own words, and every forbidden character is turned into a space before it is shown. |
 | Numbers | `/admin` | Views, downloads, outbound clicks and signups, bucketed by Asia/Kabul, so a download at 23:30 belongs to that day. Fourteen days of bars, seven days in a table, busiest pages below. |
 | Subscribers | `/admin/subscribers` | The list, a delete button for anyone who asks to leave, and a CSV download. |
+| Password | `/admin/password` | Change the password from the panel. The current one is asked for first, so a borrowed phone cannot lock the owner out. |
 | Backup | `/admin/export/backup` | One JSON file: images, collections, picks, subscribers, settings, redirects and the last 20000 events. It asks the database with the signed in session, so row level security is the second lock. |
 
 Both export routes answer a signed out visitor with a plain 401, and both send
