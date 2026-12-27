@@ -30,20 +30,27 @@ export default async function CollectionPage({ params }: Params) {
   const pieces = imagesIn(collection, images);
 
   return (
-    <div className="wrap py-10 sm:py-16">
+    <div className="wrap py-10 sm:py-14">
       <Link href="/collections" className="type-label transition-colors hover:text-ink">
         Collections
       </Link>
 
-      <h1 className="type-h1 mt-4">{collection.title}</h1>
-      {collection.description && (
-        <p className="type-body mt-3 max-w-[32rem]">{collection.description}</p>
-      )}
+      <header className="mt-5 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-ink/10 pb-6">
+        <div>
+          <h1 className="type-h1">{collection.title}</h1>
+          {collection.description && (
+            <p className="type-body mt-3 max-w-[32rem]">{collection.description}</p>
+          )}
+        </div>
+        <p className="type-label whitespace-nowrap">
+          {pieces.length} {pieces.length === 1 ? "page" : "pages"}
+        </p>
+      </header>
 
       {pieces.length === 0 ? (
         <p className="type-body mt-10">This set is empty for now. The next page lands on the first.</p>
       ) : (
-        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12">
+        <ul className="mt-9 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12">
           {pieces.map((item) => (
             <li key={item.id}>
               <Link href={`/p/${item.slug}`} className="group block">

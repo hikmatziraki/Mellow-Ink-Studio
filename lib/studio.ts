@@ -69,8 +69,8 @@ const seedImages: ArtworkImage[] = (
     {
       slug: "sleeping-cat-tracker",
       title: "Sleeping cat tracker",
-      description: "One line for every day you kept it. Thirty-one days, undated, so any month works.",
-      alt_text: "A habit tracker sheet of thirty-one ruled lines with a small sleeping cat",
+      description: "One line for every day you kept it. 31 days, undated, so any month works.",
+      alt_text: "A habit tracker sheet with 31 ruled lines and a small sleeping cat",
       tags: ["tracker", "habits", "cat"],
       preview_path: "/previews/sleeping-cat-tracker.png",
       preview_small_path: null,
@@ -95,7 +95,7 @@ const seedImages: ArtworkImage[] = (
       title: "Slow Days: three prints",
       description:
         "Three pages to hang: the cat, a cup, and one long breath. Print them at home, or take the file to a shop.",
-      alt_text: "Three line-art prints: a sleeping cat, a cup and one long wavy line",
+      alt_text: "Three line drawings: a sleeping cat, a cup and one long wavy line",
       tags: ["prints", "cat", "set"],
       preview_path: "/previews/slow-days-print-set.png",
       preview_small_path: null,

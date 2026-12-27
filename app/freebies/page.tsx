@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Freebies: calendars, trackers, planners and wallpapers",
   description:
-    "Every page in the studio, free: a tear-off calendar, a habit tracker, a weekly planner, three prints, a sticker sheet and two wallpapers. No signup, personal use.",
+    "Every page in the studio, free: a calendar you tear, a habit tracker, a weekly planner, three prints, a sticker sheet and two wallpapers. No signup, personal use.",
   alternates: { canonical: "/freebies" },
 };
 
@@ -38,8 +38,8 @@ export default async function FreebiesPage() {
       </ul>
 
       <p className="type-meta mt-12 border-t border-ink/10 pt-5">
-        Personal use only. Print as many copies as you like, but please don&apos;t resell or
-        re-upload the files.{" "}
+        Personal use only. Print as many copies as you like, but please don&apos;t resell the files
+        or put them up on another site.{" "}
         <Link href="/license" className="ink-link text-ink">
           Read the licence
         </Link>

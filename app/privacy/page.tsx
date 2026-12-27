@@ -75,7 +75,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="type-h3">Getting it removed</h2>
           <p className="type-body mt-1">
-            Every email has a one-click unsubscribe. For anything else, write to{" "}
+            Every email has an unsubscribe that takes one tap. For anything else, write to{" "}
             <a className="ink-link text-ink" href={`mailto:${SITE.email}`}>
               {SITE.email}
             </a>{" "}

@@ -7,7 +7,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About the studio",
   description:
-    "MellowInk Studio is one person drawing slow line-art printables and small paper goods.",
+    "MellowInk Studio is one person drawing slow line drawings and small paper goods.",
   alternates: { canonical: "/about" },
 };
 

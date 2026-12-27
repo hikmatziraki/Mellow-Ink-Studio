@@ -3,7 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtPlate } from "@/components/ink/art-plate";
 import { TrackedLink } from "@/components/tracked-link";
-import { fileKind, getImageBySlug, getImages, publicAssetUrl } from "@/lib/studio";
+import {
+  fileKind,
+  getCollections,
+  getImageBySlug,
+  getImages,
+  publicAssetUrl,
+  type Study,
+} from "@/lib/studio";
 
 // A product edited in the admin shows up within a minute, without a rebuild.
 export const revalidate = 60;
@@ -45,27 +52,54 @@ function facts(image: { study: string; download_path: string | null }) {
   ] as const;
 }
 
+/** The kind of thing it is, said plainly. */
+const TYPE_LINE: Record<Study, string> = {
+  calendar: "Calendar sheet",
+  tracker: "Habit tracker",
+  wallpaper: "Wallpaper",
+  print: "Print",
+  sticker: "Sticker sheet",
+};
+
 export default async function PiecePage({ params }: Params) {
   const { slug } = await params;
-  const [image, all] = await Promise.all([getImageBySlug(slug), getImages()]);
+  const [image, all, collections] = await Promise.all([
+    getImageBySlug(slug),
+    getImages(),
+    getCollections(),
+  ]);
   if (!image) notFound();
 
+  const set = collections.find((c) => c.id === image.collection_id);
   const file = publicAssetUrl(image.download_path);
   const siblings = all.filter((i) => i.id !== image.id).slice(0, 3);
 
   return (
     <div className="wrap py-8 sm:py-12">
-      <Link href="/freebies" className="type-label transition-colors hover:text-ink">
-        Free pages
-      </Link>
+      <nav aria-label="Breadcrumb" className="type-label flex items-center gap-2">
+        {set && (
+          <>
+            <Link href={`/c/${set.slug}`} className="transition-colors hover:text-ink">
+              {set.title}
+            </Link>
+            <span aria-hidden className="text-ink/40">
+              /
+            </span>
+          </>
+        )}
+        <Link href="/freebies" className="transition-colors hover:text-ink">
+          Free page
+        </Link>
+      </nav>
 
-      <div className="mt-6 grid gap-8 sm:grid-cols-[1.05fr_0.95fr] sm:gap-14">
+      <div className="mt-7 grid gap-8 sm:grid-cols-[1.05fr_0.95fr] sm:gap-14">
         <div className="rounded-[2px] bg-cream p-6 sm:p-8">
           <ArtPlate image={image} ratio="4/5" priority />
         </div>
 
-        <div className="sm:pt-6">
-          <h1 className="type-h1">{image.title}</h1>
+        <div className="sm:pt-4">
+          <p className="type-label">{TYPE_LINE[image.study]}</p>
+          <h1 className="type-h1 mt-2">{image.title}</h1>
           <p className="type-body mt-4 max-w-[26rem]">{image.description}</p>
 
           <p className="type-label type-label-red mt-6">Free</p>

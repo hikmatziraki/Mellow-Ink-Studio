@@ -79,6 +79,21 @@ cp .env.example .env.local   # fill in your Supabase values
 npm run dev                  # http://localhost:3000
 ```
 
+### The copy guard
+
+No hyphen, no em dash, no en dash in anything a visitor can read. That rule is checked by a
+command, not by memory:
+
+```bash
+npm run build
+npm run check:copy                  # starts the built site, opens every route, fails on a hit
+node scripts/check-copy.mjs --self-test   # proves the guard can fail
+```
+
+The check reads page text and the `alt`, `title`, `content`, `aria-label` and `placeholder`
+attributes, plus the copy in the database when a Supabase key is present. URLs, file paths and
+browser directives such as `width=device-width` are exempt, because the brief exempts them.
+
 The site renders without Supabase (seed content from `lib/studio.ts`), so you can look at the
 design before the database exists. The admin area shows a "connect Supabase" notice until it is
 configured.
