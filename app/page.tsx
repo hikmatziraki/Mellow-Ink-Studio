@@ -13,8 +13,11 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const images = await getImages();
   // the three that answer "what is this place": a calendar, a tracker, a print
-  const order: Record<string, number> = { calendar: 0, tracker: 1, print: 2, sticker: 3, wallpaper: 4 };
-  const freePreview = [...images].sort((a, b) => (order[a.study] ?? 9) - (order[b.study] ?? 9)).slice(0, 3);
+  const preferred = ["january-2027", "sleeping-cat-tracker", "slow-days-print-set"];
+  const freePreview = [
+    ...preferred.flatMap((slug) => images.filter((i) => i.slug === slug)),
+    ...images.filter((i) => !preferred.includes(i.slug)),
+  ].slice(0, 3);
 
   return (
     <>

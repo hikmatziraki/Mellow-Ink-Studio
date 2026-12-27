@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArtPlate } from "@/components/ink/art-plate";
 import { ArrowMark } from "@/components/ink/marks";
-import { fileKind, fileNote, getImages, publicAssetUrl } from "@/lib/studio";
+import { fileKind, getImages, publicAssetUrl } from "@/lib/studio";
 
 export const revalidate = 60;
 
@@ -60,8 +60,8 @@ export default async function FreebiesPage() {
       </ul>
 
       <p className="type-meta mt-6">
-        {fileNote("calendar")} Personal use only, so please don&apos;t resell or re-upload the
-        files.{" "}
+        Personal use only: print as many copies as you like, but please don&apos;t resell or
+        re-upload the files.{" "}
         <Link href="/license" className="ink-link text-ink">
           Read the licence
         </Link>
