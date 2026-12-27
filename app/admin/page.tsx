@@ -90,6 +90,8 @@ export default async function AdminPage() {
   const sum = totals(rows);
   const todayBucket = last14.find((day) => day.key === today);
   const top = pageRows(rows).slice(0, 8);
+  // A page view is recorded by path, a download by piece. Only a piece has a Pin Kit.
+  const pieceSlugs = new Set(((images ?? []) as ArtworkImage[]).map((item) => item.slug));
   const ceiling = peak(last14);
   const lastEvent = rows[0]?.created_at ?? null;
 
@@ -185,9 +187,13 @@ export default async function AdminPage() {
               {top.map((row) => (
                 <tr key={row.slug} className="border-b border-ink/6">
                   <td className="py-1.5">
-                    <Link href={`/admin/pins/${row.slug}`} className="underline decoration-ink/20">
-                      {row.slug}
-                    </Link>
+                    {pieceSlugs.has(row.slug) ? (
+                      <Link href={`/admin/pins/${row.slug}`} className="underline decoration-ink/20">
+                        {row.slug}
+                      </Link>
+                    ) : (
+                      row.slug
+                    )}
                   </td>
                   <td className="py-1.5 tabular-nums">{row.views}</td>
                   <td className="py-1.5 tabular-nums">{row.downloads}</td>
