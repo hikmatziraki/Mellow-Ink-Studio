@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { TearOffCalendar } from "@/components/ink/tear-off-calendar";
 import { SleepingCat } from "@/components/ink/sleeping-cat";
+import { TearOffCalendar } from "@/components/ink/tear-off-calendar";
 import { ArtPlate } from "@/components/ink/art-plate";
 import { SignupSlip } from "@/components/ink/signup-slip";
 import { ArrowMark, Tape } from "@/components/ink/marks";
@@ -60,7 +60,7 @@ export default async function HomePage() {
           </div>
 
           <p className="mt-6 flex items-center gap-2.5">
-            <SleepingCat className="h-8 w-10 shrink-0 text-ink/60" label="Miso, asleep" />
+            <SleepingCat className="h-9 w-12 shrink-0 text-ink/60" label="Miso, asleep" />
             <span className="type-note text-ink/70">Miso sleeps through most of the work.</span>
           </p>
         </div>

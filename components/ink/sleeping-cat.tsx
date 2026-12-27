@@ -5,33 +5,37 @@ import { motion, useReducedMotion } from "motion/react";
 /**
  * Miso — the studio cat, and the brand mark.
  *
- * Drawn as one continuous ink line: back, cheek, chin, chest, tail, then the
- * features in a second pass. He draws himself once, on first paint, and then
- * stays still — a permanent idle animation is a tell, not a personality.
- * With reduced motion he simply exists, fully drawn.
+ * Fifteen nodes, five strokes: back, tail, head with its two ears, one closed
+ * eye, one nose. The same paths are exported as public/brand/logo-mark.svg and
+ * as app/icon.svg, so the cat in the tab, the cat on the page and the cat on a
+ * printed page are one drawing.
+ *
+ * He draws himself once, on first paint, and then stays still — a permanent
+ * idle animation is a tell, not a personality. With reduced motion he simply
+ * exists, fully drawn.
  */
 export function SleepingCat({
   className = "",
-  breathe = true,
+  drawIn = true,
   label = "Miso the studio cat, asleep in one ink line",
 }: {
   className?: string;
-  breathe?: boolean;
+  drawIn?: boolean;
   label?: string;
 }) {
   const reduce = useReducedMotion();
-  const live = breathe && !reduce;
+  const live = drawIn && !reduce;
 
   const line = {
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.9,
+    strokeWidth: 4.3,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
   };
 
-  const draw = (delay: number, duration = 0.9) => ({
-    initial: reduce ? false : { pathLength: 0, opacity: 0.35 },
+  const draw = (delay: number, duration = 0.8) => ({
+    initial: reduce ? false : { pathLength: 0, opacity: 0.3 },
     animate: { pathLength: 1, opacity: 1 },
     transition: {
       duration: reduce ? 0 : duration,
@@ -42,71 +46,47 @@ export function SleepingCat({
 
   return (
     <svg
-      viewBox="0 0 130 110"
+      viewBox="-6 -14 138 100"
       role="img"
       aria-label={label}
       className={className}
       style={{ overflow: "visible" }}
     >
-      <motion.g style={{ transformOrigin: "60px 96px" }}>
-        {/* back, cheek and chin — the long line */}
-        <motion.path
-          d="M22 84C20 70.5 29.5 58.5 46 54.5c14-3.6 29-2.4 41 3 4.4 2 8 5 10.5 8.6"
-          {...line}
-          {...draw(0.05, 1.15)}
-        />
-        <motion.path
-          d="M97.5 66c.6 6-2 11.5-7 14.5"
-          {...line}
-          {...draw(0.9, 0.5)}
-        />
-        {/* the underside */}
-        <motion.path
-          d="M22 84c12 7.2 30 10.6 48 10.2 16-.4 28-4.4 36.4-10.2"
-          {...line}
-          {...draw(1.05, 0.75)}
-        />
+      <motion.g>
+        {/* back — the long line */}
+        <motion.path d="M86 45C82 32 68 24 52 25 36 26 24 34 20 46" {...line} {...draw(0.05, 1.1)} />
         {/* tail, curling round to the front */}
         <motion.path
-          d="M22 84c-9.5-1.4-15-9.6-11.4-18 2.4-5.6 9-8.4 14.2-6"
+          d="M20 46c-10 2-14 12-6 16 6 3 12 0 13-4"
           {...line}
-          {...draw(1.45, 0.7)}
+          {...draw(0.95, 0.55)}
         />
-        {/* ears */}
-        <motion.path d="M84.5 50.5 82.4 38.6l9.8 6.6" {...line} {...draw(1.25, 0.45)} />
-        <motion.path d="M102.5 49.2l5.4-10.4 1.4 10.6" {...line} {...draw(1.35, 0.45)} />
-        {/* eyes, closed */}
-        <motion.path d="M89 61.6c1.7 1.8 3.7 1.8 5.5 0" {...line} strokeWidth={1.5} {...draw(1.9, 0.35)} />
-        <motion.path d="M101.5 60.8c1.7 1.8 3.7 1.8 5.5 0" {...line} strokeWidth={1.5} {...draw(1.98, 0.35)} />
-        {/* nose and mouth */}
-        <motion.path d="M97.6 65.6l2.2 1.7-2.2 1.5" {...line} strokeWidth={1.3} {...draw(2.1, 0.3)} />
-        <motion.path d="M99.8 68.8c.2 1.8 1.6 2.4 3.1 1.8" {...line} strokeWidth={1.2} {...draw(2.2, 0.3)} />
-        {/* whiskers */}
-        <motion.g opacity={0.5}>
-          <motion.path d="M88.4 65.4l-7.2 1.4M88.8 68.4l-7.4 3.2" {...line} strokeWidth={1.1} {...draw(2.3, 0.3)} />
-          <motion.path d="M108.4 64.2l7 1.2M107.8 67.2l7 2.8" {...line} strokeWidth={1.1} {...draw(2.35, 0.3)} />
-        </motion.g>
-        {/* one paw tucked under the chin */}
+        {/* head, ears and chin in one closed stroke */}
         <motion.path
-          d="M83 82.4c4.2 2.4 9.2 2.6 13.4.6"
+          d="M88 55C84 49 86 40 90 36L92 21l9 10c3-2 6-2 9 1l5-12 3 18c1 12-7 22-18 22-6 0-10-2-12-5z"
           {...line}
-          strokeWidth={1.5}
-          opacity={0.55}
-          {...draw(2.45, 0.35)}
+          {...draw(1.35, 0.9)}
         />
+        {/* eye, closed */}
+        <motion.path d="M94 45c2.2 2.2 4.6 2.2 6.8 0" {...line} strokeWidth={3.6} {...draw(2.15, 0.3)} />
+        {/* nose */}
+        <motion.path d="M102 51l2.2 1.8-2.2 1.6" {...line} strokeWidth={3} {...draw(2.3, 0.25)} />
       </motion.g>
 
-      {/* two small z's, drawn in with the rest of him and then left alone */}
+      {/* two small z's, drawn in last and then left alone */}
       {live && (
         <motion.g
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.72 }}
-          transition={{ duration: 0.9, delay: 2.6, ease: "easeOut" }}
-          fill="currentColor"
-          fontFamily="Jost, sans-serif"
+          animate={{ opacity: 0.6 }}
+          transition={{ duration: 0.8, delay: 2.5, ease: "easeOut" }}
         >
-          <text x="112" y="34" fontSize="9">z</text>
-          <text x="119" y="24" fontSize="6.5" opacity={0.65}>z</text>
+          <path d="M40 14h6l-6 6h6" />
+          <path d="M52 3.5h4.6L52 8.1h4.6" strokeWidth={2.1} />
         </motion.g>
       )}
     </svg>

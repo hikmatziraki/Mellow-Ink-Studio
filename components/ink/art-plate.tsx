@@ -128,7 +128,7 @@ export function CatPlate({ className = "", tone = "text-ink/40" }: { className?:
   return (
     <div className={`plate aspect-[4/5] relative ${className}`} aria-hidden>
       <div className={`absolute inset-0 flex items-center justify-center p-6 ${tone}`}>
-        <SleepingCat className="w-4/5" breathe={false} />
+        <SleepingCat className="w-4/5" drawIn={false} />
       </div>
     </div>
   );
