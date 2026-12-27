@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StarDivider } from "@/components/ink/marks";
 
 export const metadata: Metadata = {
-  title: "License",
+  title: "Licence",
   description:
     "Free MellowInk files are for personal use only. Print them, gift them, don't resell them.",
   alternates: { canonical: "/license" },
@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 export default function LicensePage() {
   return (
     <div className="wrap max-w-2xl py-12 sm:py-16">
-      <p className="type-label type-label-red">the short version</p>
-      <h1 className="type-h1 mt-2">License</h1>
+      <h1 className="type-h1">Licence</h1>
 
       <p className="type-body mt-4 max-w-prose">
         Free files are for personal use only. That covers a lot more than it sounds like.
@@ -47,8 +46,8 @@ export default function LicensePage() {
         <section>
           <h2 className="type-h3">Paid work</h2>
           <p className="type-body mt-1">
-            Prints you buy are yours to hang, gift or resell as a physical object — not to
-            reproduce. Commercial use of any artwork needs a written licence;{" "}
+            Prints you buy are yours to hang, gift or resell as a physical object, but not to
+            reproduce. Commercial use of any artwork needs a written licence.{" "}
             <Link href="/contact" className="ink-link text-ink">
               write to me
             </Link>{" "}

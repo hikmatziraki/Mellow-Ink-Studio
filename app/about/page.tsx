@@ -1,92 +1,90 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SleepingCat } from "@/components/ink/sleeping-cat";
-import { Tape, StarMark, WaveDivider, CatMark } from "@/components/ink/marks";
+import { Tape, CatMark, WaveDivider } from "@/components/ink/marks";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About the studio",
   description:
-    "MellowInk Studio is one pair of hands drawing slow line-art printables, with a sleeping cat for a mascot.",
+    "MellowInk Studio is one person drawing slow line-art printables and small paper goods.",
   alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
   return (
     <div className="wrap max-w-2xl py-10 sm:py-16">
-      <p className="type-label flex items-center gap-2">
-        <StarMark className="h-2.5 w-2.5 text-red" />
-        a one-cat studio
-      </p>
-      <h1 className="type-h1 mt-2.5">Hello from the desk</h1>
+      <h1 className="type-h1">About the studio</h1>
 
       {/* the mascot, pinned to the page like a print on a wall */}
-      <figure className="relative mt-8 rotate-[-1.2deg] border border-ink/10 bg-cream/60 p-4">
+      <figure className="relative mt-7 rotate-[-1.2deg] border border-ink/10 bg-cream/60 p-4">
         <Tape className="-top-2.5 left-8 -rotate-6" />
         <div className="flex items-center gap-5">
           <SleepingCat className="h-20 w-24 shrink-0 text-ink/75" />
-          <figcaption className="type-note text-ink/60">
-            Miso — mascot, quality control, and the reason most drawings get finished in the
-            evening.
-          </figcaption>
+          <figcaption className="type-note text-ink/70">Miso, who sleeps through the work.</figcaption>
         </div>
       </figure>
 
-      <div className="mt-8 space-y-4">
+      <div className="mt-7 space-y-4">
         <p className="type-body">
-          {SITE.name} is a small illustration studio with one pair of hands. I draw with a single
-          continuous ink line — no fills, no shading, nowhere to hide a mistake. Most pieces start
-          as a warm-up sketch in a planner and end up as a printable or a very small print run.
+          MellowInk is one person drawing, with a cat asleep beside the desk. The work is line art: a
+          single continuous stroke, no fills and no shading, which leaves nowhere to hide a wobble.
         </p>
         <p className="type-body">
-          The free pages exist because paper is cheap and calendars are expensive. If one of them
-          helps you slow down for a minute, it did its job. What I sell pays for the next batch of
-          paper, the ink, and the cat food.
+          The free pages exist because paper is cheap and planners are not. If one of them slows your
+          morning down for a minute, it did its job. The prints pay for the next batch of paper and
+          the ink.
         </p>
         <p className="type-body">
-          I recommend a few tools on the{" "}
+          A few of the tools I use are on the{" "}
           <Link href="/picks" className="ink-link text-ink">
             picks page
-          </Link>{" "}
-          — things I genuinely use. Some of those links pay a small commission; the{" "}
+          </Link>
+          . Some of those links pay a small commission, which the{" "}
           <Link href="/affiliate-disclosure" className="ink-link text-ink">
             disclosure
           </Link>{" "}
-          says it plainly.
+          spells out.
         </p>
       </div>
 
-      <WaveDivider className="my-9 h-3 w-full text-ink/15" />
+      <WaveDivider className="my-8 h-3 w-full text-ink/15" />
 
       <div className="space-y-5">
         <div>
-          <h2 className="type-h3">How a page gets made</h2>
+          <h2 className="type-h3">Printing at home</h2>
           <p className="type-body mt-1">
-            Thumbnail in pencil, then one pass in ink — the line is never repaired. Scanned at 600
-            dpi, cleaned of dust, and set on the same warm paper for every sheet, so a set of twelve
-            looks like it came from one block.
+            Print at 100% rather than &ldquo;fit to page&rdquo;, and use the heaviest paper your
+            printer will take. The tear line on the calendar is set up to fold cleanly on ordinary
+            120 gsm paper.
           </p>
         </div>
         <div>
-          <h2 className="type-h3">Printing at home</h2>
+          <h2 className="type-h3">Using the artwork</h2>
           <p className="type-body mt-1">
-            Use 100% scale rather than &ldquo;fit to page&rdquo;, and a slightly heavier stock if
-            your printer handles it. The tear line on the calendar is designed to fold cleanly on
-            ordinary 120 gsm paper.
+            Free files are for personal use. Teaching, charity auctions and anything printed to sell
+            need a written licence, which is usually a short conversation. The{" "}
+            <Link href="/license" className="ink-link text-ink">
+              licence page
+            </Link>{" "}
+            has the details.
           </p>
         </div>
       </div>
 
-      <div className="mt-10 border-t border-ink/10 pt-5">
-        <p className="type-label">Say hello</p>
-        <a href={`mailto:${SITE.email}`} className="ink-link mt-1.5 inline-block text-[0.95rem] text-ink">
+      <div className="mt-9 border-t border-ink/12 pt-5">
+        <h2 className="type-h3">Write to me</h2>
+        <a
+          href={`mailto:${SITE.email}`}
+          className="ink-link mt-1.5 inline-block text-[1rem] text-ink"
+        >
           {SITE.email}
         </a>
-        <p className="type-meta mt-2">I answer slowly but always — usually within a few days.</p>
+        <p className="type-meta mt-1.5">Questions about paper, sizes or a download that won&apos;t open.</p>
       </div>
 
       <p className="type-meta mt-8 flex items-center gap-2">
-        <CatMark className="h-4 w-6 text-ink/30" />
+        <CatMark className="h-4 w-6 text-ink/35" />
         Drawn and printed in one small room.
       </p>
     </div>

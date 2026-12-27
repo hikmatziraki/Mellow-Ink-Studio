@@ -49,10 +49,10 @@ export function SiteFooter() {
         <WaveDivider className="mt-10 h-2.5 w-full text-ink/15" />
 
         <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.7rem] text-ink/45">
-            © {new Date().getFullYear()} {SITE.name} — drawn by one pair of hands.
+          <p className="text-[0.74rem] text-ink/70">
+            © {new Date().getFullYear()} {SITE.name}. Drawn by one pair of hands.
           </p>
-          <p className="text-[0.7rem] text-ink/40">
+          <p className="text-[0.74rem] text-ink/70">
             As an Amazon Associate I earn from qualifying purchases.
           </p>
         </div>

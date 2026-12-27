@@ -45,7 +45,7 @@ export function SignupSlip() {
       <div className="flex items-start gap-3" role="status">
         <HeartMark className="mt-0.5 h-5 w-5 shrink-0 text-red" />
         <p className="type-note text-ink/75">
-          You&apos;re on the list. The next page goes out on the first of the month — and you can
+          You&apos;re on the list. The next page goes out on the first of the month, and you can
           leave from any email.
         </p>
       </div>

@@ -21,7 +21,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-paper/96 backdrop-blur-sm sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/12 bg-paper sm:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto flex max-w-md">
@@ -33,7 +33,7 @@ export function MobileTabBar() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-[3.5rem] flex-col items-center justify-center gap-1 pt-1.5 pb-1 font-heading text-[0.58rem] tracking-[0.16em] uppercase transition-colors ${
-                  active ? "text-red" : "text-ink/50"
+                  active ? "text-red" : "text-ink/70"
                 }`}
               >
                 <svg

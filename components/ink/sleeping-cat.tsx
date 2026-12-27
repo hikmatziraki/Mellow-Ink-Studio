@@ -6,8 +6,9 @@ import { motion, useReducedMotion } from "motion/react";
  * Miso — the studio cat, and the brand mark.
  *
  * Drawn as one continuous ink line: back, cheek, chin, chest, tail, then the
- * features in a second pass. He draws himself once on first paint, then
- * breathes. With reduced motion he simply exists, fully drawn.
+ * features in a second pass. He draws himself once, on first paint, and then
+ * stays still — a permanent idle animation is a tell, not a personality.
+ * With reduced motion he simply exists, fully drawn.
  */
 export function SleepingCat({
   className = "",
@@ -47,15 +48,7 @@ export function SleepingCat({
       className={className}
       style={{ overflow: "visible" }}
     >
-      <motion.g
-        animate={live ? { y: [0, -1.3, 0], scaleY: [1, 1.012, 1] } : undefined}
-        transition={
-          live
-            ? { duration: 6, repeat: Infinity, ease: "easeInOut", times: [0, 0.5, 1] }
-            : undefined
-        }
-        style={{ transformOrigin: "60px 96px" }}
-      >
+      <motion.g style={{ transformOrigin: "60px 96px" }}>
         {/* back, cheek and chin — the long line */}
         <motion.path
           d="M22 84C20 70.5 29.5 58.5 46 54.5c14-3.6 29-2.4 41 3 4.4 2 8 5 10.5 8.6"
@@ -103,12 +96,12 @@ export function SleepingCat({
         />
       </motion.g>
 
-      {/* zzz — small, slow, only when motion is allowed */}
+      {/* two small z's, drawn in with the rest of him and then left alone */}
       {live && (
         <motion.g
           initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.75, 0] }}
-          transition={{ duration: 4.8, repeat: Infinity, delay: 2.8, times: [0, 0.4, 1], ease: "easeInOut" }}
+          animate={{ opacity: 0.72 }}
+          transition={{ duration: 0.9, delay: 2.6, ease: "easeOut" }}
           fill="currentColor"
           fontFamily="Jost, sans-serif"
         >

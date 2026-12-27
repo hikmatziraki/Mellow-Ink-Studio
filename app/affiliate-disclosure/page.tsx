@@ -13,10 +13,9 @@ export const metadata: Metadata = {
 export default function AffiliatePage() {
   return (
     <div className="wrap max-w-2xl py-10 sm:py-16">
-      <p className="type-label type-label-red">small print</p>
-      <h1 className="type-h1 mt-2">Affiliate disclosure</h1>
+      <h1 className="type-h1">Affiliate disclosure</h1>
 
-      <p className="mt-6 border-l-2 border-red pl-3 font-heading text-[0.95rem] leading-relaxed text-ink">
+      <p className="type-body mt-5 max-w-lg font-heading text-[1.05rem] text-ink">
         {AMAZON_DISCLOSURE}
       </p>
 
@@ -61,8 +60,8 @@ export default function AffiliatePage() {
         <section>
           <h2 className="type-h3">My own work</h2>
           <p className="type-body mt-1">
-            Prints and paper goods sold here are mine. Those links are not affiliate links — buying
-            one pays for the next batch of paper.
+            Prints and paper goods sold here are mine. Those are not affiliate links; buying one
+            pays for the next batch of paper.
           </p>
         </section>
       </div>

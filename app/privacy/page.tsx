@@ -14,8 +14,7 @@ const updated = "27 December 2026";
 export default function PrivacyPage() {
   return (
     <div className="wrap max-w-2xl py-10 sm:py-16">
-      <p className="type-label type-label-red">plain words</p>
-      <h1 className="type-h1 mt-2">Privacy</h1>
+      <h1 className="type-h1">Privacy</h1>
       <p className="type-meta mt-2">Last updated {updated}</p>
 
       <StarDivider className="my-8" />
@@ -25,11 +24,11 @@ export default function PrivacyPage() {
           <h2 className="type-h3">What I keep</h2>
           <ul className="mt-2 space-y-1.5 pl-5 text-[0.95rem] leading-relaxed text-ink/70">
             <li className="list-disc">
-              <strong className="font-medium text-ink">An email address</strong> — only if you tick
+              <strong className="font-medium text-ink">An email address</strong>, only if you tick
               the consent box. Used for the monthly page, never sold.
             </li>
             <li className="list-disc">
-              <strong className="font-medium text-ink">Anonymous events</strong> — which page
+              <strong className="font-medium text-ink">Anonymous events</strong>: which page
               opened, which file was downloaded, which link was clicked. No raw IP addresses, no
               cookies for advertising.
             </li>
@@ -45,7 +44,7 @@ export default function PrivacyPage() {
           <p className="type-body mt-1">
             A visitor is counted with a short hash made from a few request details and a salt that
             is thrown away and replaced every day. It cannot be reversed into an address, and
-            yesterday&apos;s hash does not match today&apos;s — so nobody can be followed across
+            yesterday&apos;s hash does not match today&apos;s, so nobody can be followed across
             days.
           </p>
         </section>

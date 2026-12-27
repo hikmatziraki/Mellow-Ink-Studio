@@ -129,12 +129,12 @@ export function TearOffCalendar({
                 <Sheet day={today} foot="today" />
                 {/* the perforation and the tab you pull */}
                 <div className="relative mt-auto">
-                  <p className="px-4 pb-2 text-[0.66rem] leading-relaxed text-ink/45">
+                  <p className="px-4 pb-2 text-[0.72rem] leading-relaxed text-ink/70">
                     Behind this page: <span className="text-red">January 2027</span>, free.
                   </p>
                   <div className="rule-dashed" />
                   <div className="flex items-center justify-between px-4 pt-2 pb-3">
-                    <span className="type-label">№ 01 · tear me off</span>
+                    <span className="type-label">№ 01 · tear here</span>
                     <button
                       type="button"
                       onClick={() => tear("tap")}
@@ -161,10 +161,10 @@ export function TearOffCalendar({
       </div>
 
       {/* always available, even before the paper is touched */}
-      <p className="mt-4 flex items-center gap-2 pl-1 text-[0.78rem] text-ink/50">
+      <p className="mt-4 flex items-center gap-2 pl-1 text-[0.82rem] text-ink/70">
         <StarMark className="h-2.5 w-2.5 text-red/70" />
         <Link href={freebieHref} className="ink-link text-ink/70">
-          or skip straight to the free page
+          or open the free page instead
         </Link>
       </p>
 
@@ -194,7 +194,7 @@ function Sheet({ day, foot, torn = false }: { day: CalendarDay; foot: string; to
           {day.day}
         </span>
         <div className="pb-1 text-right">
-          <p className="font-heading text-[0.62rem] tracking-[0.16em] text-ink/55 uppercase">
+          <p className="font-heading text-[0.66rem] tracking-[0.16em] text-ink/70 uppercase">
             {day.weekday}
           </p>
           <p className="mt-0.5 font-heading text-[0.58rem] tracking-[0.14em] text-ink/30 uppercase">

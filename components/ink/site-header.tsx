@@ -4,15 +4,15 @@ import { CatMark } from "./marks";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/8 bg-paper/92 backdrop-blur-[2px]">
+    <header className="sticky top-0 z-40 border-b border-ink/12 bg-paper">
       <div className="wrap flex items-center justify-between gap-6 py-3">
-        <Link href="/" className="group flex items-center gap-2.5" aria-label={`${SITE.name} — home`}>
+        <Link href="/" className="group flex items-center gap-2.5" aria-label={`${SITE.name}, home`}>
           <CatMark className="h-5 w-7 shrink-0 text-red" />
           <span className="flex items-baseline gap-2">
             <span className="font-heading text-[0.95rem] font-medium tracking-[0.1em] text-ink uppercase">
               {SITE.short}
             </span>
-            <span className="hidden font-heading text-[0.58rem] tracking-[0.3em] text-ink/40 uppercase sm:inline">
+            <span className="hidden font-heading text-[0.62rem] tracking-[0.3em] text-ink/60 uppercase sm:inline">
               Studio
             </span>
           </span>
