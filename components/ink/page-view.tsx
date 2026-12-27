@@ -7,12 +7,28 @@ import { track } from "@/lib/track";
 /**
  * One page view per route change, sent to the server route so the
  * browser never touches the database directly. Admin pages are excluded.
+ *
+ * A second guard lives in the tab: if the same path already counted inside the
+ * last three seconds, it does not count again. Without it, a double mount or a
+ * fast double tap writes two views for one visit, and the numbers stop being
+ * worth reading.
  */
+const GUARD_MS = 3000;
+
 export function PageView() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
+
+    try {
+      const key = `mellowink:view:${pathname}`;
+      const last = Number(window.sessionStorage.getItem(key) ?? 0);
+      if (Number.isFinite(last) && Date.now() - last < GUARD_MS) return;
+      window.sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+      /* a browser that refuses storage still gets its view counted once */
+    }
 
     const params = new URLSearchParams(window.location.search);
     track({
