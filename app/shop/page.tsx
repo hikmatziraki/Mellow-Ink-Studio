@@ -17,89 +17,67 @@ export default async function ShopPage() {
   const products = images.filter((i) => i.type === "paid");
 
   return (
-    <div className="wrap py-10 sm:py-14">
-      <header className="max-w-xl">
-        <h1 className="type-h1">The shop</h1>
-        <p className="type-body mt-3">
-          Prints are made in short runs and posted flat. If something sells out it comes back,
-          because I print in tens rather than thousands.
-        </p>
-      </header>
+    <div className="wrap max-w-2xl py-10 sm:py-14">
+      <h1 className="type-h1">Shop</h1>
+      <p className="type-body mt-2">
+        Short print runs, posted flat from the studio.
+      </p>
 
       {products.length === 0 ? (
-        <p className="type-body mt-10 border-t border-ink/12 pt-4">
+        <p className="type-body mt-8 border-t border-ink/12 pt-5">
           The next print run is at the printer. The shop opens again shortly.
         </p>
       ) : (
-        <div className="mt-10 space-y-12">
-          {products.map((item, i) => {
-            const flipped = i % 2 === 1;
-            return (
-              <article
-                key={item.id}
-                className={`grid gap-5 border-t border-ink/12 pt-8 sm:grid-cols-2 sm:items-center sm:gap-10 ${
-                  flipped ? "sm:[&>figure]:order-2" : ""
-                }`}
-              >
-                <figure className={flipped ? "sm:ml-4" : "sm:mr-4"}>
-                  <Link href={`/p/${item.slug}`} className="block">
-                    <ArtPlate image={item} ratio="4/5" />
-                  </Link>
-                </figure>
+        <ul className="mt-8 border-t border-ink/12">
+          {products.map((item) => (
+            <li key={item.id} className="flex gap-4 border-b border-ink/12 py-5">
+              <Link href={`/p/${item.slug}`} className="w-24 shrink-0 sm:w-32">
+                <ArtPlate image={item} ratio="4/5" />
+              </Link>
 
-                <div>
-                  <h2 className="type-h1">
-                    <Link href={`/p/${item.slug}`} className="ink-link text-ink">
-                      {item.title}
+              <div className="min-w-0 flex-1">
+                <Link href={`/p/${item.slug}`} className="ink-link text-ink">
+                  <span className="type-h3">{item.title}</span>
+                </Link>
+                <p className="type-meta mt-1">{item.description}</p>
+                <p className="mt-1.5 text-[0.95rem] text-ink/70">
+                  {item.price_label ?? "Price on request"}
+                </p>
+
+                <div className="mt-2.5">
+                  {item.button_url ? (
+                    <TrackedLink
+                      href={item.button_url}
+                      slug={item.slug}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-ink"
+                    >
+                      Buy
+                      <ArrowMark className="h-3.5 w-3.5" />
+                    </TrackedLink>
+                  ) : (
+                    <Link href={`/p/${item.slug}`} className="btn btn-line">
+                      See details
                     </Link>
-                  </h2>
-                  <p className="type-body mt-2.5 max-w-[26rem]">{item.description}</p>
-
-                  <p className="type-meta mt-3">
-                    {item.price_label
-                      ? `${item.price_label}. Posted flat, shipping at checkout.`
-                      : "Price and shipping on request."}
-                  </p>
-
-                  <div className="mt-5">
-                    {item.button_url ? (
-                      <TrackedLink
-                        href={item.button_url}
-                        slug={item.slug}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-ink"
-                      >
-                        Buy {item.price_label ? `for ${item.price_label}` : "this print"}
-                        <ArrowMark className="h-3.5 w-3.5" />
-                      </TrackedLink>
-                    ) : (
-                      <>
-                        <span className="btn btn-line pointer-events-none opacity-50">Buy</span>
-                        <p className="type-meta mt-2 max-w-[22rem]">
-                          Checkout isn&apos;t open yet.{" "}
-                          <Link href="/contact" className="ink-link text-ink">
-                            Write to me
-                          </Link>{" "}
-                          and I&apos;ll tell you when it is, or answer anything about paper and size
-                          first.
-                        </p>
-                      </>
-                    )}
-                  </div>
+                  )}
                 </div>
-              </article>
-            );
-          })}
-        </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
-      <p className="type-meta mt-12 border-t border-ink/12 pt-4">
-        The digital pages are on the{" "}
+      <p className="type-meta mt-6">
+        Checkout isn&apos;t connected yet, so every order starts with an email.{" "}
+        <Link href="/contact" className="ink-link text-ink">
+          Write to me
+        </Link>{" "}
+        about paper, size or shipping. The{" "}
         <Link href="/freebies" className="ink-link text-ink">
-          freebies page
-        </Link>
-        .
+          free pages
+        </Link>{" "}
+        are on the other page.
       </p>
     </div>
   );

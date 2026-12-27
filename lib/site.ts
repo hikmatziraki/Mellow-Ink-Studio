@@ -11,7 +11,7 @@ export const SITE = {
  * this list once their pages are built — no dead links, ever.
  */
 export const NAV = [
-  { href: "/freebies", label: "Freebies" },
+  { href: "/freebies", label: "Free pages" },
   { href: "/shop", label: "Shop" },
   { href: "/picks", label: "Picks" },
   { href: "/about", label: "About" },

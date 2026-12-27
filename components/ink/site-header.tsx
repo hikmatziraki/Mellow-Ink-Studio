@@ -8,13 +8,8 @@ export function SiteHeader() {
       <div className="wrap flex items-center justify-between gap-6 py-3">
         <Link href="/" className="group flex items-center gap-2.5" aria-label={`${SITE.name}, home`}>
           <CatMark className="h-5 w-7 shrink-0 text-red" />
-          <span className="flex items-baseline gap-2">
-            <span className="font-heading text-[0.95rem] font-medium tracking-[0.1em] text-ink uppercase">
-              {SITE.short}
-            </span>
-            <span className="hidden font-heading text-[0.62rem] tracking-[0.3em] text-ink/70 uppercase sm:inline">
-              Studio
-            </span>
+          <span className="font-heading text-[0.95rem] font-medium tracking-[0.1em] text-ink uppercase">
+            {SITE.short}
           </span>
         </Link>
 
@@ -30,12 +25,6 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Link
-          href="/freebies"
-          className="btn btn-line !min-h-9 !px-3 !text-[0.58rem] sm:hidden"
-        >
-          Free pages
-        </Link>
       </div>
     </header>
   );

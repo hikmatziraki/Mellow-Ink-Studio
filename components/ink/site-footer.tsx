@@ -24,7 +24,7 @@ export function SiteFooter() {
           <FooterColumn
             title="Studio"
             links={[
-              { href: "/freebies", label: "Freebies" },
+              { href: "/freebies", label: "Free pages" },
               { href: "/shop", label: "Shop" },
               { href: "/picks", label: "Picks" },
             ]}
@@ -34,7 +34,7 @@ export function SiteFooter() {
             links={[
               { href: "/about", label: "The studio" },
               { href: "/contact", label: "Contact" },
-              { href: "/license", label: "License" },
+              { href: "/license", label: "Licence" },
             ]}
           />
           <FooterColumn

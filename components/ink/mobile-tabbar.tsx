@@ -8,10 +8,10 @@ import { usePathname } from "next/navigation";
  * visitor from Pinterest actually reaches.
  */
 const TABS = [
-  { href: "/freebies", label: "Free", d: "M4 5.5h12v9H4zM4 8.5h12M7.2 3.6v1.9M12.8 3.6v1.9" },
+  { href: "/freebies", label: "Free pages", d: "M4 5.5h12v9H4zM4 8.5h12M7.2 3.6v1.9M12.8 3.6v1.9" },
   { href: "/shop", label: "Shop", d: "M5 6.5h10L14 16H6zM7.6 6.5V5a2.4 2.4 0 0 1 4.8 0v1.5" },
   { href: "/picks", label: "Picks", d: "M4 16l1.6-4.2L13 4.4l2.6 2.6L8.2 14.4zM11.4 6l2.6 2.6" },
-  { href: "/about", label: "Studio", d: "M10 3.2 4 6v4.6c0 3.4 2.6 5.5 6 6.2 3.4-.7 6-2.8 6-6.2V6z" },
+  { href: "/about", label: "About", d: "M10 3.2 4 6v4.6c0 3.4 2.6 5.5 6 6.2 3.4-.7 6-2.8 6-6.2V6z" },
 ];
 
 export function MobileTabBar() {

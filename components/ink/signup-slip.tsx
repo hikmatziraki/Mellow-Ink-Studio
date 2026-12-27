@@ -55,7 +55,7 @@ export function SignupSlip() {
   return (
     <form onSubmit={onSubmit} className="w-full">
       <label htmlFor="signup-email" className="type-label">
-        One page a month
+        Email address
       </label>
 
       <div className="mt-2 flex flex-col gap-2 sm:flex-row">
