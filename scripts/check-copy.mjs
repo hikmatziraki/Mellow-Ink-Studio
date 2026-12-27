@@ -17,7 +17,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 const PORT = Number(process.env.COPY_CHECK_PORT ?? 4319);
@@ -174,6 +174,22 @@ function concreteRoutes(patterns, known) {
   return [...routes].sort();
 }
 
+/** The local env file, so the database check can run from a laptop too. */
+async function loadLocalEnv() {
+  try {
+    const text = await readFile(path.join(ROOT, ".env.local"), "utf8");
+    for (const line of text.split("\n")) {
+      const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (!match) continue;
+      const [, key, raw] = match;
+      if (process.env[key]) continue;
+      process.env[key] = raw.replace(/^["']|["']$/g, "");
+    }
+  } catch {
+    /* no local env file: the public pages are still checked */
+  }
+}
+
 /** Copy that lives in the database, checked straight at the source. */
 async function databaseFindings() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -183,9 +199,15 @@ async function databaseFindings() {
 
   const findings = [];
   for (const table of ["images", "collections", "picks"]) {
-    const res = await fetch(`${url}/rest/v1/${table}?select=*`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-    });
+    let res;
+    try {
+      res = await fetch(`${url}/rest/v1/${table}?select=*`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+      });
+    } catch {
+      // No route to the database from this machine. Say so, do not pretend.
+      return { skipped: true, unreachable: true, findings };
+    }
     if (!res.ok) continue;
     const rows = await res.json();
     for (const row of rows) {
@@ -225,6 +247,8 @@ async function main() {
     process.exit(2);
   }
 
+  await loadLocalEnv();
+
   const patterns = await routePatterns(path.join(ROOT, "app"));
   if (process.env.COPY_CHECK_VERBOSE) console.log(`routes: ${patterns.join(", ")}`);
   const known = await sitemapPaths();
@@ -259,7 +283,9 @@ async function main() {
   console.log(`Copy check: ${checked} pages opened, ${routes.length} routes known.`);
   console.log(
     db.skipped
-      ? "Database copy: skipped, no Supabase key in this environment."
+      ? db.unreachable
+        ? "Database copy: skipped, this machine cannot reach the database."
+        : "Database copy: skipped, no Supabase key in this environment."
       : `Database copy: ${db.findings.length} hit(s).`,
   );
 

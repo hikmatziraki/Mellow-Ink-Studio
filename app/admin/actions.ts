@@ -37,26 +37,6 @@ function slugify(value: string) {
     .slice(0, 80);
 }
 
-/** Everything the site publishes lives in one folder of one bucket. */
-async function uploadIfPresent(
-  sb: Awaited<ReturnType<typeof supabaseAuth>>,
-  fd: FormData,
-  field: string,
-  folder: string,
-): Promise<string | null> {
-  const file = fd.get(field);
-  if (!(file instanceof File) || file.size === 0) return null;
-  if (file.size > 15 * 1024 * 1024) throw new Error("حجم فایل بیشتر از ۱۵ مگابایت است.");
-
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80);
-  const path = `${folder}/${Date.now()}-${safeName}`;
-  const { error } = await sb!.storage
-    .from("public")
-    .upload(path, file, { cacheControl: "31536000", upsert: false });
-  if (error) throw new Error(`بارگذاری نشد: ${error.message}`);
-  return path;
-}
-
 /* ── ورود و خروج ──────────────────────────────────────────────────────── */
 
 export async function signIn(_prev: string | null, formData: FormData): Promise<string | null> {
@@ -84,8 +64,8 @@ export async function signOut() {
 export async function saveImage(formData: FormData) {
   const sb = await requireAdmin();
   const id = str(formData, "id");
-  const upload = await uploadIfPresent(sb, formData, "file", "files");
-  const previewUpload = await uploadIfPresent(sb, formData, "preview", "previews");
+  const upload = str(formData, "download_upload_path").slice(0, 300);
+  const previewUpload = str(formData, "preview_upload_path").slice(0, 300);
 
   const row = {
     slug: slugify(str(formData, "slug") || str(formData, "title")),
@@ -99,8 +79,9 @@ export async function saveImage(formData: FormData) {
   };
   if (!row.slug || !row.title) throw new Error("عنوان و نشانی لازم است.");
 
-  const previewPath = str(formData, "preview_path").slice(0, 300) || previewUpload;
-  const downloadPath = str(formData, "download_path").slice(0, 300) || upload;
+  // A file uploaded from the phone wins; a typed path is the fallback.
+  const previewPath = previewUpload || str(formData, "preview_path").slice(0, 300);
+  const downloadPath = upload || str(formData, "download_path").slice(0, 300);
 
   if (id) {
     const patch: Record<string, unknown> = { ...row };
@@ -145,7 +126,7 @@ export async function deleteImage(formData: FormData) {
 export async function savePick(formData: FormData) {
   const sb = await requireAdmin();
   const id = str(formData, "id");
-  const image = await uploadIfPresent(sb, formData, "image", "picks");
+  const image = str(formData, "pick_upload_path").slice(0, 300);
 
   const url = str(formData, "url");
   if (!/^https:\/\//.test(url)) throw new Error("نشانی باید با https:// شروع شود.");
@@ -194,4 +175,13 @@ export async function deletePick(formData: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
   revalidatePath("/picks");
+}
+
+/* ── مشترکین (جدول subscribers) ───────────────────────────────────────── */
+
+export async function deleteSubscriber(formData: FormData) {
+  const sb = await requireAdmin();
+  const { error } = await sb.from("subscribers").delete().eq("id", str(formData, "id"));
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/subscribers");
 }

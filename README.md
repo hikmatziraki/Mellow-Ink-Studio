@@ -94,6 +94,25 @@ The check reads page text and the `alt`, `title`, `content`, `aria-label` and `p
 attributes, plus the copy in the database when a Supabase key is present. URLs, file paths and
 browser directives such as `width=device-width` are exempt, because the brief exempts them.
 
+### The panel, in Dari
+
+`/admin` is the whole studio in one place, right to left:
+
+| What | Where | How it works |
+| --- | --- | --- |
+| Pages and files | `/admin` | Fold a page open, then send the file straight from the phone. The browser asks for a signed upload ticket, puts the file into the `public` bucket itself, and only the object path is saved. Nothing bigger than 25 MB, and storage row level security still decides who may write. |
+| Pin Kit | `/admin/pins/<slug>` | Title, description, alt text, hashtags, destination link and image link for one piece, each with a copy button. The copy is built from the studio's own words, and every forbidden character is turned into a space before it is shown. |
+| Numbers | `/admin` | Views, downloads, outbound clicks and signups, bucketed by Asia/Kabul, so a download at 23:30 belongs to that day. Fourteen days of bars, seven days in a table, busiest pages below. |
+| Subscribers | `/admin/subscribers` | The list, a delete button for anyone who asks to leave, and a CSV download. |
+| Backup | `/admin/export/backup` | One JSON file: images, collections, picks, subscribers, settings, redirects and the last 20000 events. It asks the database with the signed in session, so row level security is the second lock. |
+
+Both export routes answer a signed out visitor with a plain 401, and both send
+`cache-control: no-store`.
+
+```bash
+npm run test:admin   # the Kabul day buckets and the Pin Kit copy, no browser needed
+```
+
 The site renders without Supabase (seed content from `lib/studio.ts`), so you can look at the
 design before the database exists. The admin area shows a "connect Supabase" notice until it is
 configured.

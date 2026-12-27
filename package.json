@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check:copy": "node scripts/check-copy.mjs"
+    "check:copy": "node scripts/check-copy.mjs",
+    "test:admin": "node --experimental-strip-types --no-warnings scripts/test-admin.mjs"
   },
   "dependencies": {
     "@fontsource/jost": "^5.3.1",
