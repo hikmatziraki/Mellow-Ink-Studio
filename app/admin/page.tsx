@@ -196,11 +196,12 @@ export default async function AdminPage() {
 
         <div className="mt-6">
           <h3 className="font-heading text-[11px] tracking-[0.18em] text-ink/70">
-            Where the visits came from
+            Where the page views came from
           </h3>
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
-            A link with a tag on it is named by its tag. Otherwise the browser says which site sent
-            the visitor. A visit with no trail is called Direct, because that is what it is.
+            One line per place. A link with a tag is named by its tag, otherwise the browser says
+            which site sent the reader, otherwise it is Direct. An app that hides where a link came
+            from, WhatsApp among them, also lands in Direct.
           </p>
           {sources.length === 0 ? (
             <p className="mt-2 text-[12.5px] text-ink/60">No visits recorded yet.</p>
