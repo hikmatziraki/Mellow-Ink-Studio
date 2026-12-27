@@ -1,7 +1,7 @@
-import type { CalendarPageData } from "@/components/tear-off-calendar";
+import type { CalendarDay } from "@/components/ink/tear-off-calendar";
 
 /** Today's page, resolved on the server so the HTML never ships a stale date. */
-export function todayPage(now = new Date()): CalendarPageData {
+export function todayPage(now = new Date()): CalendarDay & { note: string } {
   const note =
     now.getDate() === 1
       ? "a new month"

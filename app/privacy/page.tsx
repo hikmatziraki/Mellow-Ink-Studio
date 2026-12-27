@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { StarDivider } from "@/components/ink/marks";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What MellowInk Studio collects, why, and how to get it deleted.",
+  description: "What MellowInk Studio collects, why, how long it keeps it, and how to have it deleted.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -11,83 +13,92 @@ const updated = "27 December 2026";
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-10 pb-16">
-      <p className="font-heading text-[10px] tracking-[0.22em] text-red uppercase">plain words</p>
-      <h1 className="mt-2 font-heading text-[30px] leading-[1.1] sm:text-[38px]">Privacy</h1>
-      <p className="mt-2 text-[12px] text-ink/45">Last updated {updated}</p>
+    <div className="wrap max-w-2xl py-10 sm:py-16">
+      <h1 className="type-h1">Privacy</h1>
+      <p className="type-meta mt-2">Last updated {updated}</p>
 
-      <div className="mt-8 space-y-7 text-[14px] leading-relaxed text-ink/75">
+      <StarDivider className="my-8" />
+
+      <div className="space-y-7">
         <section>
-          <h2 className="font-heading text-[17px] text-ink">What I collect</h2>
-          <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            <li>
-              <strong>Email address</strong> — only if you tick the consent box on the signup form.
-              Used to send the monthly freebie. Never sold, never shared.
+          <h2 className="type-h3">What I keep</h2>
+          <ul className="mt-2 space-y-1.5 pl-5 text-[0.95rem] leading-relaxed text-ink/70">
+            <li className="list-disc">
+              <strong className="font-medium text-ink">An email address</strong>, only if you tick
+              the consent box. Used for the monthly page, never sold.
             </li>
-            <li>
-              <strong>Anonymous usage events</strong> — which freebie was downloaded and which shop
-              or pick link was clicked. No names, no cookies, no cross-site tracking, no IP stored.
+            <li className="list-disc">
+              <strong className="font-medium text-ink">Anonymous events</strong>: which page
+              opened, which file was downloaded, which link was clicked. No raw IP addresses, no
+              cookies for advertising.
             </li>
-            <li>
-              <strong>Nothing else.</strong> No advertising pixels, no heatmaps, no session
-              recording.
+            <li className="list-disc">
+              <strong className="font-medium text-ink">Nothing else.</strong> No ad pixels, no
+              heatmaps, no session recording.
             </li>
           </ul>
         </section>
 
         <section>
-          <h2 className="font-heading text-[17px] text-ink">Why I collect it</h2>
-          <p className="mt-2">
-            Email: to send you the thing you asked for. Events: to know which freebies are worth
-            drawing next month, and which recommendations are useful.
+          <h2 className="type-h3">How visitors are counted</h2>
+          <p className="type-body mt-1">
+            A visitor is counted with a short hash made from a few request details and a salt that
+            is thrown away and replaced every day. It cannot be reversed into an address, and
+            yesterday&apos;s hash does not match today&apos;s, so nobody can be followed across
+            days.
           </p>
         </section>
 
         <section>
-          <h2 className="font-heading text-[17px] text-ink">Where it lives</h2>
-          <p className="mt-2">
-            Data is stored in Supabase (Postgres) and the site is hosted on Vercel. Both act as
-            processors only. Files you download are served from Supabase Storage.
+          <h2 className="type-h3">Why</h2>
+          <p className="type-body mt-1">
+            Email: to send the thing you asked for. Events: to know which pages are worth drawing
+            next month, and which links are useful to you.
           </p>
         </section>
 
         <section>
-          <h2 className="font-heading text-[17px] text-ink">How long</h2>
-          <p className="mt-2">
-            Email addresses stay until you unsubscribe. Usage events are kept for 12 months, then
-            deleted.
+          <h2 className="type-h3">Where it lives</h2>
+          <p className="type-body mt-1">
+            In Supabase (Postgres) and on Vercel. Both act as processors only. Downloaded files are
+            served from Supabase Storage.
           </p>
         </section>
 
         <section>
-          <h2 className="font-heading text-[17px] text-ink">Your choices</h2>
-          <p className="mt-2">
-            Every email has a one-click unsubscribe. You can also write to{" "}
+          <h2 className="type-h3">How long</h2>
+          <p className="type-body mt-1">
+            Email addresses stay until you unsubscribe. Event data is deleted after 12 months.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="type-h3">Getting it removed</h2>
+          <p className="type-body mt-1">
+            Every email has a one-click unsubscribe. For anything else, write to{" "}
             <a className="ink-link text-ink" href={`mailto:${SITE.email}`}>
               {SITE.email}
             </a>{" "}
-            and ask me to delete your address or your events — I&apos;ll do it within 30 days, no
-            questions.
+            and I will delete it within 30 days, no questions asked.
           </p>
         </section>
 
         <section>
-          <h2 className="font-heading text-[17px] text-ink">Children</h2>
-          <p className="mt-2">
-            The site isn&apos;t aimed at children under 13 and I don&apos;t knowingly collect their
-            data.
+          <h2 className="type-h3">Children</h2>
+          <p className="type-body mt-1">
+            The site is not aimed at children under 13, and I do not knowingly collect their data.
           </p>
         </section>
 
         <section>
-          <h2 className="font-heading text-[17px] text-ink">Affiliate links</h2>
-          <p className="mt-2">
-            Some outbound links are affiliate links. When you click one, the destination store may
-            set its own cookies under its own privacy policy. See the{" "}
-            <a className="ink-link text-ink" href="/affiliate-disclosure">
+          <h2 className="type-h3">Affiliate links</h2>
+          <p className="type-body mt-1">
+            Some outbound links are affiliate links. Once you click one, the store sets its own
+            cookies under its own policy. The{" "}
+            <Link className="ink-link text-ink" href="/affiliate-disclosure">
               affiliate disclosure
-            </a>
-            .
+            </Link>{" "}
+            explains what that means in practice.
           </p>
         </section>
       </div>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { supabasePublic } from "@/lib/supabase-server";
 
 /** Simple in-memory throttle per instance. Supabase also has a DB-level guard. */
 const hits = new Map<string, { count: number; reset: number }>();
@@ -45,7 +45,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please tick the consent box first." }, { status: 400 });
   }
 
-  const sb = supabaseAdmin();
+  // The anon key is enough: RLS allows inserts here and nothing else.
+  const sb = supabasePublic();
   if (!sb) {
     // Before Supabase is connected (Step 2) we accept and log nothing.
     console.info("[subscribe] Supabase not configured; would store:", email.trim().toLowerCase());

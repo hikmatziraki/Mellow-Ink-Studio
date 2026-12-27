@@ -1,60 +1,71 @@
 import type { Metadata } from "next";
-import { FreebieCard, SectionHead } from "@/components/cards";
-import { getFreebies } from "@/lib/content";
+import Link from "next/link";
+import { ArtPlate } from "@/components/ink/art-plate";
+import { ArrowMark } from "@/components/ink/marks";
+import { fileKind, getImages, publicAssetUrl } from "@/lib/studio";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Freebies — calendars & wallpapers",
+  title: "Free printables: calendars, trackers, planners and wallpapers",
   description:
-    "Free line-art printables: tear-off calendar pages, habit trackers and phone wallpapers. Download instantly, no email required.",
+    "Every page in the studio, free: a tear-off calendar, a habit tracker, a weekly planner, three prints, a sticker sheet and two wallpapers. No signup, personal use.",
   alternates: { canonical: "/freebies" },
 };
 
 export default async function FreebiesPage() {
-  const freebies = await getFreebies();
-  const calendars = freebies.filter((f) => f.kind !== "wallpaper");
-  const wallpapers = freebies.filter((f) => f.kind === "wallpaper");
+  const images = await getImages();
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pt-10 pb-16">
-      <p className="font-heading text-[10px] tracking-[0.22em] text-red uppercase">no signup · no catch</p>
-      <h1 className="mt-2 max-w-2xl font-heading text-[30px] leading-[1.1] sm:text-[38px]">
-        Free pages to print or save
-      </h1>
-      <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-ink/65">
-        Everything here is drawn by me and free for personal use. Print on A4 or US Letter at 100%
-        scale — no margins needed.
+    <div className="wrap max-w-3xl py-10 sm:py-14">
+      <h1 className="type-h1">Free pages</h1>
+      <p className="type-body mt-2 max-w-[34rem]">
+        Everything the studio makes is here and everything is free. Print at 100% on A4 or US Letter.
+        Nothing to sign up for, no checkout.
       </p>
 
-      <section className="mt-10">
-        <SectionHead eyebrow="print & tear" title="Calendar pages" />
-        {calendars.length === 0 ? (
-          <p className="text-[13px] text-ink/50">The next calendar page is being drawn.</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3">
-            {calendars.map((f) => (
-              <FreebieCard key={f.id} item={f} />
-            ))}
-          </div>
-        )}
-      </section>
+      <ul className="mt-8 border-t border-ink/12">
+        {images.map((item) => {
+          const file = publicAssetUrl(item.download_path);
 
-      <section className="mt-14">
-        <SectionHead eyebrow="for your screen" title="Wallpapers" />
-        {wallpapers.length === 0 ? (
-          <p className="text-[13px] text-ink/50">Wallpapers are on their way.</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-4">
-            {wallpapers.map((f) => (
-              <FreebieCard key={f.id} item={f} />
-            ))}
-          </div>
-        )}
-      </section>
+          return (
+            <li key={item.id} className="flex gap-4 border-b border-ink/12 py-5 sm:gap-5">
+              <Link href={`/p/${item.slug}`} className="w-24 shrink-0 sm:w-28">
+                <ArtPlate image={item} ratio="4/5" />
+              </Link>
 
-      <p className="mt-12 max-w-prose border-t border-ink/12 pt-5 text-[12px] leading-relaxed text-ink/50">
-        Personal use only — please don&apos;t resell or re-upload the files. Sharing a link to this
-        page is lovely. Printing tip: choose &ldquo;actual size&rdquo; rather than &ldquo;fit to
-        page&rdquo; so the calendar stays true to the tear line.
+              <div className="min-w-0 flex-1">
+                <Link href={`/p/${item.slug}`} className="ink-link text-ink">
+                  <span className="type-h3">{item.title}</span>
+                </Link>
+                <p className="type-meta mt-1">{item.description}</p>
+
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {file ? (
+                    <a href={file} download className="btn btn-red">
+                      Download
+                      <ArrowMark className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <p className="type-meta">The file goes up on the first</p>
+                  )}
+                  <span className="type-label text-ink/60">
+                    {fileKind(item.download_path)}
+                  </span>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <p className="type-meta mt-6">
+        Personal use only: print as many copies as you like, but please don&apos;t resell or
+        re-upload the files.{" "}
+        <Link href="/license" className="ink-link text-ink">
+          Read the licence
+        </Link>
+        .
       </p>
     </div>
   );

@@ -1,14 +1,17 @@
 export const SITE = {
   name: "MellowInk Studio",
-  tagline: "Slow line-art printables, drawn one ink line at a time.",
+  short: "MellowInk",
+  tagline: "Free printables, drawn in one ink line. Everything here is free.",
   email: "hello@mellowink.studio",
-  instagram: "https://www.instagram.com/",
-  pinterest: "https://www.pinterest.com/",
+  instagram: "https://instagram.com/mellowink.studio",
 } as const;
 
+/**
+ * Only routes that exist are linked. Collections and the image pages join
+ * this list once their pages are built — no dead links, ever.
+ */
 export const NAV = [
-  { href: "/freebies", label: "Freebies" },
-  { href: "/shop", label: "Shop" },
+  { href: "/freebies", label: "Free pages" },
   { href: "/picks", label: "Picks" },
   { href: "/about", label: "About" },
 ] as const;

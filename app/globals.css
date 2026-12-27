@@ -1,59 +1,55 @@
 @import "tailwindcss";
 
+/* ────────────────────────────────────────────────────────────────────────
+   MellowInk Studio — design tokens
+   One accent (red), one warm paper base, one ink. Nothing else competes.
+   ──────────────────────────────────────────────────────────────────── */
+
 @theme {
-  --color-red: #9e0b0f;
-  --color-blush: #f8d8cf;
-  --color-ink: #151318;
   --color-paper: #fff9f5;
+  --color-cream: #fbf1e8;
+  --color-blush: #f8d8cf;
+  --color-blush-deep: #f0c3b5;
+  --color-ink: #151318;
+  --color-red: #9e0b0f;
 
   --font-heading: "Jost", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Zen Kaku Gothic New", ui-sans-serif, system-ui, sans-serif;
-}
-
-@theme inline {
   --font-sans: "Zen Kaku Gothic New", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Jost", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   color-scheme: light;
+  --ink-90: rgba(21, 19, 24, 0.9);
+  --ink-70: rgba(21, 19, 24, 0.7);
+  --ink-55: rgba(21, 19, 24, 0.55);
+  --ink-38: rgba(21, 19, 24, 0.38);
+  --line: rgba(21, 19, 24, 0.14);
+  --line-soft: rgba(21, 19, 24, 0.08);
+  --gutter: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2rem;
+  }
 }
 
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: "Zen Kaku Gothic New", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
   overflow-x: hidden;
-}
-
-/* Paper grain — a very light tooth on the page, no gradients of colour. */
-.paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-}
-
-/* Ink underline used on links that act like pen strokes. */
-.ink-link {
-  background-image: linear-gradient(var(--color-red), var(--color-red));
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 1px;
-  transition: background-size 240ms ease;
-}
-@media (hover: hover) {
-  .ink-link:hover {
-    background-size: 100% 2px;
-  }
-}
-
-/* Rough pencil circle, drawn with a border-radius that is never a circle. */
-.pencil-circle {
-  border: 1.5px solid var(--color-red);
-  border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
+  /* paper tooth, barely there */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -64,17 +60,259 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-red);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
-/* Reduced motion: kill everything that moves on its own. */
+/* ── typography: one scale, used everywhere ─────────────────────────── */
+
+.type-display {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(2.15rem, 8.4vw, 3.4rem);
+  line-height: 1.03;
+  letter-spacing: -0.022em;
+}
+
+.type-h1 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 5.4vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.type-h2 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 3.6vw, 1.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.type-h3 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.06rem;
+  line-height: 1.3;
+}
+
+.type-body {
+  font-size: 1rem;
+  line-height: 1.66;
+  color: var(--ink-70);
+}
+
+.type-meta {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-70);
+}
+
+/* small caps label — the studio's voice for structure */
+.type-label {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+}
+
+.type-label-red {
+  color: var(--color-red);
+}
+
+/* a note in the margin, the way a printer would pencil one in */
+.type-note {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  color: var(--ink-70);
+}
+
+/* ── buttons: three, and that is all ────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: 9px;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 140ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-ink {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn-ink:hover {
+  background: #29252f;
+}
+
+.btn-red {
+  background: var(--color-red);
+  color: var(--color-paper);
+}
+.btn-red:hover {
+  background: #8a090d;
+}
+
+.btn-line {
+  border: 1.5px solid rgba(21, 19, 24, 0.55);
+  color: var(--color-ink);
+}
+.btn-line:hover {
+  border-color: var(--color-red);
+  color: var(--color-red);
+}
+.btn-line:disabled,
+.btn-line[aria-disabled="true"] {
+  border-color: rgba(21, 19, 24, 0.3);
+}
+
+/* a quiet text link with an ink underline that thickens */
+.ink-link {
+  background-color: var(--color-red);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size 220ms ease, color 180ms ease;
+}
+@media (hover: hover) {
+  .ink-link:hover {
+    background-size: 100% 2px;
+  }
+}
+
+/* ── paper furniture ────────────────────────────────────────────────── */
+
+.sheet {
+  background: var(--color-paper);
+  box-shadow:
+    0 1px 0 rgba(21, 19, 24, 0.04),
+    0 10px 26px -18px rgba(21, 19, 24, 0.5);
+}
+
+.tape {
+  background: rgba(248, 216, 207, 0.82);
+  box-shadow: 0 1px 2px rgba(21, 19, 24, 0.06);
+  /* faint stripes, like real masking tape */
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0 2px,
+    rgba(255, 255, 255, 0) 2px 5px
+  );
+}
+
+.hairline {
+  border-top: 1px solid var(--line);
+}
+.hairline-soft {
+  border-top: 1px solid var(--line-soft);
+}
+.rule-dashed {
+  border-top: 1px dashed rgba(21, 19, 24, 0.28);
+}
+
+/* the little red pencil note beside a recommendation */
+/* a pencilled aside — separate from body copy by size and colour, not by a stripe */
+.margin-note {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--ink-70);
+}
+
+/* the one red rule on the site: a legal notice sitting next to real links */
+.notice {
+  border-left: 2px solid var(--color-red);
+  padding-left: 0.75rem;
+}
+
+
+/* torn edge, used once — under the hero calendar pad */
+.torn-bottom {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='8' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v3l-6 2-7-1-6 3-7-1-8 2-6-1-7 2-7-1-7 2-7-1-8 2-6-1-7 2-7-1-6 2-6-1z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='8' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v3l-6 2-7-1-6 3-7-1-8 2-6-1-7 2-7-1-7 2-7-1-8 2-6-1-7 2-7-1-6 2-6-1z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size: 120px 8px;
+  mask-size: 120px 8px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: bottom;
+  mask-position: bottom;
+  padding-bottom: 6px;
+}
+
+/* artwork sits on the page without a heavy frame */
+.plate {
+  display: block;
+  width: 100%;
+  background: var(--color-cream);
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* ── layout ─────────────────────────────────────────────────────────── */
+
+.wrap {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: 3.5rem;
+}
+@media (min-width: 640px) {
+  .section {
+    padding-block: 5.5rem;
+  }
+}
+
+/* the asymmetry: art pushed to one edge, text held in a narrow column */
+.bleed-right {
+  margin-right: calc(var(--gutter) * -1);
+}
+@media (min-width: 640px) {
+  .bleed-right {
+    margin-right: 0;
+    margin-left: auto;
+  }
+}
+
+/* ── motion: respect the setting, and never block a download ────────── */
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
+}
+
+/* ── admin (RTL, Dari) ──────────────────────────────────────────────── */
+
+[dir="rtl"] {
+  font-family: "Vazirmatn", var(--font-body);
 }

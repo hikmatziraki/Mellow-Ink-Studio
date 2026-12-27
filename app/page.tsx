@@ -1,127 +1,137 @@
 import Link from "next/link";
-import { SleepingCat } from "@/components/sleeping-cat";
-import { TearOffCalendar } from "@/components/tear-off-calendar";
-import { SubscribeForm } from "@/components/subscribe-form";
-import { FreebieCard, PickCard, ProductCard, SectionHead, MoreLink } from "@/components/cards";
-import { getFreebies, getPicks, getProducts } from "@/lib/content";
+import { SleepingCat } from "@/components/ink/sleeping-cat";
+import { TearOffCalendar } from "@/components/ink/tear-off-calendar";
+import { ArtPlate } from "@/components/ink/art-plate";
+import { SignupSlip } from "@/components/ink/signup-slip";
+import { ArrowMark, Tape } from "@/components/ink/marks";
+import { getImages } from "@/lib/studio";
 import { todayPage } from "@/lib/today";
 
-// The tear-off page shows *today*, so the hero is rendered per request.
+// The tear-off sheet shows *today*, so this page renders per request.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [freebies, products, picks] = await Promise.all([getFreebies(), getProducts(), getPicks()]);
-  const featured = products[0];
-  const otherFreebies = freebies.filter((f) => f.slug !== "january-2027").slice(0, 2);
-  const picksPreview = picks.slice(0, 2);
-  const heroFreebie = freebies.find((f) => f.slug === "january-2027") ?? freebies[0];
+  const images = await getImages();
+  // the three that answer "what is this place": a calendar, a tracker, a print
+  const preferred = ["january-2027", "sleeping-cat-tracker", "slow-days-print-set"];
+  const freePreview = [
+    ...preferred.flatMap((slug) => images.filter((i) => i.slug === slug)),
+    ...images.filter((i) => !preferred.includes(i.slug)),
+  ].slice(0, 3);
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-5 pt-8 pb-14 sm:pt-14">
-        <div className="grid items-center gap-10 sm:grid-cols-[1.05fr_0.95fr] sm:gap-8">
-          <div className="order-2 sm:order-1">
-            <p className="font-heading text-[10px] tracking-[0.24em] text-red uppercase">
-              illustrated slowly · since 2024
-            </p>
-            <h1 className="mt-3 font-heading text-[34px] leading-[1.05] font-medium tracking-[-0.02em] sm:text-[46px]">
-              Free printables,
-              <br />
+      {/* what this is, and the one thing to click */}
+      <section className="wrap grid items-center gap-10 pt-10 pb-14 sm:grid-cols-[1.02fr_0.98fr] sm:gap-10 sm:pt-14 sm:pb-20">
+        <div className="order-2 sm:order-1">
+          <h1 className="type-display text-balance">
+            Free printables,{" "}
+            <span className="relative inline-block whitespace-nowrap">
               drawn by hand
-              <span className="text-red">.</span>
-            </h1>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-ink/70">
-              A sleeping cat draws itself here, then a calendar page waits for you to tear it off.
-              No newsletter wall, no noise — just paper.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a
-                href="#free-downloads"
-                className="inline-flex min-h-12 items-center rounded-full bg-red px-6 font-heading text-[12px] tracking-[0.1em] text-paper uppercase transition-transform active:scale-[0.98]"
+              <svg
+                viewBox="0 0 220 12"
+                preserveAspectRatio="none"
+                aria-hidden
+                className="absolute -bottom-1.5 left-0 h-2.5 w-full text-red"
               >
-                Get the free page
-              </a>
-              <Link
-                href="/shop"
-                className="ink-link inline-flex min-h-12 items-center font-heading text-[12px] tracking-[0.1em] text-ink/70 uppercase"
-              >
-                Shop the prints
-              </Link>
-            </div>
+                <path
+                  d="M2 7.6c38-4.6 82-6 132-4.4 28 .9 54 2.6 84 5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            .
+          </h1>
 
-            <div className="mt-8 flex items-center gap-3">
-              <SleepingCat className="h-12 w-12 text-ink/70" />
-              <p className="max-w-[15rem] text-[12px] leading-relaxed text-ink/50">
-                He naps while I draw. One continuous ink line, every time.
-              </p>
-            </div>
+          <p className="type-body mt-4 max-w-[24rem]">
+            Calendars, trackers, planners, prints and wallpapers — one ink line, all free to print at home.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Link href="/freebies" className="btn btn-red">
+              Get a free page
+              <ArrowMark className="h-3.5 w-3.5" />
+            </Link>
+            <Link href="/about" className="btn btn-line">
+              About the studio
+            </Link>
           </div>
 
-          <div className="order-1 flex justify-center sm:order-2 sm:justify-end">
-            <TearOffCalendar today={todayPage()} downloadHref="/freebies" />
-          </div>
+          <p className="mt-6 flex items-center gap-2.5">
+            <SleepingCat className="h-9 w-12 shrink-0 text-ink/60" label="Miso, asleep" />
+            <span className="type-note text-ink/70">Miso sleeps through most of the work.</span>
+          </p>
+        </div>
+
+        <div className="relative isolate order-1 flex justify-center sm:order-2 sm:justify-end">
+          <div
+            aria-hidden
+            className="absolute inset-x-10 top-6 bottom-2 -z-10 rotate-[2.2deg] bg-blush/45 sm:inset-x-4 sm:top-8"
+          />
+          <TearOffCalendar today={todayPage()} freebieHref="/freebies" />
         </div>
       </section>
 
-      {/* ── Free downloads ───────────────────────────────────────────── */}
-      <section id="free-downloads" className="mx-auto max-w-5xl scroll-mt-16 px-5 py-6">
-        <SectionHead eyebrow="free, always" title="Take a page with you">
-          <MoreLink href="/freebies">All freebies</MoreLink>
-        </SectionHead>
-        {freebies.length === 0 ? (
-          <p className="border-t border-ink/12 pt-4 text-[13px] text-ink/50">
-            New pages are being drawn. Check back on the first of the month.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
-            {heroFreebie && <FreebieCard item={heroFreebie} />}
-            {otherFreebies.map((f) => (
-              <FreebieCard key={f.id} item={f} />
-            ))}
+      {/* the free pages, three of them, nothing else to decide */}
+      {freePreview.length > 0 && (
+        <section className="wrap border-t border-ink/12 pt-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="type-h2">Free pages</h2>
+            <Link
+              href="/freebies"
+              className="ink-link flex items-center gap-1.5 font-heading text-[0.68rem] tracking-[0.12em] text-ink/70 uppercase"
+            >
+              See all
+              <ArrowMark className="h-3 w-3" />
+            </Link>
           </div>
-        )}
-      </section>
 
-      {/* ── Featured product ─────────────────────────────────────────── */}
-      {featured && (
-        <section className="mt-16 bg-blush/35 py-12">
-          <div className="mx-auto max-w-5xl px-5">
-            <SectionHead eyebrow="this month in the shop" title="Made for slow mornings">
-              <MoreLink href="/shop">Shop all</MoreLink>
-            </SectionHead>
-            <ProductCard item={featured} featured />
-          </div>
+          <ul className="mt-5 grid grid-cols-3 gap-3 sm:gap-6">
+            {freePreview.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/p/${item.slug}`} className="group block">
+                    <ArtPlate image={item} ratio="1/1" />
+                    <p className="mt-2 text-[0.9rem] leading-snug text-ink">{item.title}</p>
+                    <p className="mt-0.5 text-[0.78rem] text-ink/70">Free</p>
+                  </Link>
+                </li>
+              ))}
+          </ul>
         </section>
       )}
 
-      {/* ── Picks preview ────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-5 py-14">
-        <SectionHead eyebrow="things I actually use" title="Three pens, one frame">
-          <MoreLink href="/picks">All picks</MoreLink>
-        </SectionHead>
-        <div>
-          {picksPreview.map((p) => (
-            <PickCard key={p.id} item={p} />
-          ))}
+      {/* the whole promise, in one sentence, because it is unusual */}
+      <section className="wrap mt-12 border-t border-ink/12 pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="max-w-[30rem]">
+            <h2 className="type-h2">No shop, no checkout</h2>
+            <p className="type-body mt-1.5">
+              There is nothing to buy here. Every page — the calendar, the trackers, the prints,
+              the stickers, both wallpapers — is free to download and print. If it ever stops being
+              free, this line goes away first.
+            </p>
+          </div>
+          <Link
+            href="/freebies"
+            className="ink-link flex items-center gap-1.5 font-heading text-[0.68rem] tracking-[0.12em] text-ink/70 uppercase"
+          >
+            All seven pages
+            <ArrowMark className="h-3 w-3" />
+          </Link>
         </div>
       </section>
 
-      {/* ── Email signup ─────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-5 pb-16">
-        <div className="rounded-[10px] border border-ink/12 bg-paper px-5 py-7 sm:px-8">
-          <div className="grid gap-6 sm:grid-cols-[1fr_1fr] sm:items-center">
-            <div>
-              <p className="font-heading text-[10px] tracking-[0.22em] text-red uppercase">pen pals</p>
-              <h2 className="mt-1.5 font-heading text-[22px] leading-tight">
-                One page, once a month
-              </h2>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-ink/60">
-                The new calendar page arrives on the first day of each month, free. Nothing else.
-              </p>
-            </div>
-            <SubscribeForm />
+      {/* one email a month, plainly stated */}
+      <section className="wrap mt-12">
+        <div className="relative border border-ink/12 bg-blush/45 px-5 py-6 sm:px-7">
+          <Tape className="-top-2.5 right-10 -rotate-3" />
+          <h2 className="type-h2">One page a month</h2>
+          <p className="type-body mt-1.5">It arrives on the first. One email, nothing else.</p>
+          <div className="mt-4">
+            <SignupSlip />
           </div>
         </div>
       </section>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-server";
+import { supabasePublic } from "@/lib/supabase-server";
 
-const ALLOWED = new Set(["click", "download", "subscribe"]);
+const ALLOWED = new Set(["page_view", "download", "outbound_click", "signup"]);
 
 const hits = new Map<string, { count: number; reset: number }>();
 const WINDOW_MS = 60 * 1000;
@@ -49,7 +49,8 @@ export async function POST(req: Request) {
       ? JSON.parse(JSON.stringify(meta).slice(0, 1000))
       : null;
 
-  const sb = supabaseAdmin();
+  // The anon key is enough: RLS allows inserts here and nothing else.
+  const sb = supabasePublic();
   if (sb) {
     const { error } = await sb.from("events").insert({ type, slug: safeSlug, meta: safeMeta });
     if (error) console.error("[track]", error.message);
