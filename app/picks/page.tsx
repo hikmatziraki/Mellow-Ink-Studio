@@ -34,7 +34,7 @@ export default async function PicksPage() {
 
         <div className="notice mt-4">
           <p className="text-[0.86rem] leading-relaxed text-ink/75">
-            {amazon && <>{AMAZON_DISCLOSURE} </>}
+            {amazon && `${AMAZON_DISCLOSURE} `}
             Some links pay me a small commission, and the price you pay stays the same. Nobody pays
             to be listed here.{" "}
             <Link href="/affiliate-disclosure" className="ink-link text-ink">
