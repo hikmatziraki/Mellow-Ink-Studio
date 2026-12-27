@@ -8,9 +8,9 @@ import { usePathname } from "next/navigation";
  * visitor from Pinterest actually reaches.
  */
 const TABS = [
-  { href: "/freebies", label: "Free pages", d: "M4 5.5h12v9H4zM4 8.5h12M7.2 3.6v1.9M12.8 3.6v1.9" },
+  { href: "/freebies", label: "Free", d: "M4 5.5h12v9H4zM4 8.5h12M7.2 3.6v1.9M12.8 3.6v1.9" },
+  { href: "/collections", label: "Sets", d: "M3.2 3.6h13.6v12.8H3.2zM6.4 6.8h7.2M6.4 10h7.2" },
   { href: "/picks", label: "Picks", d: "M4 16l1.6-4.2L13 4.4l2.6 2.6L8.2 14.4zM11.4 6l2.6 2.6" },
-  { href: "/about", label: "About", d: "M10 3.2 4 6v4.6c0 3.4 2.6 5.5 6 6.2 3.4-.7 6-2.8 6-6.2V6z" },
   { href: "/contact", label: "Contact", d: "M3 5.4h14v9.2H3zM3 6l7 5 7-5" },
 ];
 

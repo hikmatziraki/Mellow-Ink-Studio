@@ -3,10 +3,8 @@ import type { Metadata, Viewport } from "next";
 // Self-hosted brand fonts — no Google Fonts request, no layout shift.
 import "@fontsource/jost/latin-400.css";
 import "@fontsource/jost/latin-500.css";
-import "@fontsource/jost/latin-600.css";
-import "@fontsource/zen-kaku-gothic-new/latin-400.css";
-import "@fontsource/zen-kaku-gothic-new/latin-500.css";
-import "@fontsource/zen-kaku-gothic-new/latin-700.css";
+import "@fontsource/nunito-sans/latin-400.css";
+import "@fontsource/nunito-sans/latin-600.css";
 
 import "./globals.css";
 import { SiteHeader } from "@/components/ink/site-header";
