@@ -55,7 +55,9 @@ export default async function PiecePage({ params }: Params) {
 
   return (
     <div className="wrap py-8 sm:py-12">
-      <p className="type-label">Free pages</p>
+      <Link href="/freebies" className="type-label transition-colors hover:text-ink">
+        Free pages
+      </Link>
 
       <div className="mt-6 grid gap-8 sm:grid-cols-[1.05fr_0.95fr] sm:gap-14">
         <div className="rounded-[2px] bg-cream p-6 sm:p-8">

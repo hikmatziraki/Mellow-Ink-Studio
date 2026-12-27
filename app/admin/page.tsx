@@ -100,8 +100,8 @@ export default async function AdminPage() {
               {stats.top.slice(0, 8).map((row) => (
                 <tr key={row.slug} className="border-b border-ink/6">
                   <td className="py-1.5">{row.slug}</td>
-                  <td className="py-1.5 tabular-nums">{row.downloads || "—"}</td>
-                  <td className="py-1.5 tabular-nums">{row.clicks || "—"}</td>
+                  <td className="py-1.5 tabular-nums">{row.downloads || "۰"}</td>
+                  <td className="py-1.5 tabular-nums">{row.clicks || "۰"}</td>
                 </tr>
               ))}
             </tbody>

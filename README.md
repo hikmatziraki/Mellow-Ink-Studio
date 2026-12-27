@@ -1,7 +1,7 @@
 # MellowInk Studio
 
 A mobile-first website for a small illustration studio: seven free line-art printables and a
-short list of honest recommendations. **Everything on the site is free** — there is no shop, no
+short list of honest recommendations. **Everything on the site is free**: there is no shop, no
 checkout and no account. Most visitors arrive from Pinterest on a phone, so every page is
 designed at 390 px first.
 
@@ -19,17 +19,21 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Motion · Supabase (P
 
 | Route                    | What it does                                                              |
 | ------------------------ | ------------------------------------------------------------------------- |
-| `/`                      | Hero (cat + tear-off calendar), three free pages, the all-free line, signup |
-| `/freebies`              | All seven printables with a direct download each, no email wall           |
-| `/p/[slug]`              | One printable: preview, one line about it, the file, the licence          |
-| `/shop`                  | 308 to `/freebies` — the address is kept so old links still work          |
+| `/`                      | Hero (tear-off card), three free pages, the all-free line, signup          |
+| `/freebies`              | All seven printables as plates, each opening its own page                  |
+| `/collections`           | The two sets: pages for paper, pages for screens                           |
+| `/c/[slug]`              | One collection and the plates in it                                       |
+| `/search`                | Search over titles, slugs and tags, no index and no request                |
+| `/p/[slug]`              | One printable: plate, one line about it, facts, the file, the licence      |
+| `/shop`                  | 308 to `/freebies`, so old links still work          |
 | `/picks`                 | Planners, frames, art supplies with a short personal note on each         |
 | `/about`                 | The studio and the cat                                                    |
 | `/privacy`               | What is collected, why, and how to have it deleted                        |
 | `/affiliate-disclosure`  | Plain-language affiliate / Amazon Associate statement                     |
 | `/admin`                 | Owner-only, in Dari and RTL: edit the printables and the picks, see counts |
 
-Data lives in four tables the site actually uses: `images`, `picks`, `subscribers`, `events`.
+Data lives in four tables the site actually uses: `images`, `collections`, `picks`, `subscribers`,
+plus `events` for counts.
 See `supabase/README.md` for the map.
 
 ---
@@ -44,11 +48,16 @@ PDFKit for the print file (text stays selectable, Jost embedded) and through SVG
 preview. The cat is the same five paths as `public/brand/logo-mark.svg`.
 
 ```bash
+python3 scripts/fonts.py                          # woff2 to TTF, into scripts/fonts (committed)
 python3 scripts/font-atlas.py                     # outlined glyphs for the previews (committed)
-python3 -c "from fontTools.ttLib import TTFont; f=TTFont('node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2'); f.flavor=None; f.save('/tmp/brand-fonts/jost-500.ttf')"
 node scripts/build-printables.mjs                 # PDFs + PNGs + previews
 PREVIEW_ALL=1 node scripts/build-printables.mjs   # also proofs pages 2 and 3
+node scripts/preview/stage1.mjs                   # design previews into docs/stage-1
 ```
+
+The TTFs sit in `scripts/fonts`, so a fresh clone can rebuild every PDF without any setup.
+`scripts/preview-fonts.py` does the same job for the design previews, which need outlined
+Nunito Sans and Jost because sharp cannot read webfonts.
 
 | File | What it is |
 | --- | --- |
@@ -88,16 +97,25 @@ All of them are documented in `.env.example`. The important rule:
 
 ## Design system
 
-| Token   | Value     | Use                                  |
-| ------- | --------- | ------------------------------------ |
-| `red`   | `#9E0B0F` | The one accent: tabs, links, buttons |
-| `blush` | `#F8D8CF` | Paper backing, quiet surfaces        |
-| `ink`   | `#151318` | Text, lines                          |
-| `paper` | `#FFF9F5` | Page background                      |
+| Token     | Value     | Use                                     |
+| --------- | --------- | --------------------------------------- |
+| `red`     | `#9E0B0F` | The one accent: links, buttons, Free    |
+| `ink`     | `#302523` | Text, hairlines                         |
+| `muted`   | `#796B64` | Second level text                       |
+| `paper`   | `#FFF9F5` | Page background                         |
+| `card`    | `#FFFDFB` | The calendar card, lifted off the page  |
+| `cream`   | `#F4EAE0` | One band per page                       |
+| `blush`   | `#F3D8D0` | Rare accent surface                     |
+| `rose`    | `#DDA99D` | Underlines and hairlines, never text    |
+| `neutral` | `#E9DED5` | Separators                              |
 
-- **Headings** — Jost. **Body** — Zen Kaku Gothic New. Both self-hosted via `@fontsource`
-  (no Google Fonts request, no layout shift, no third-party font CDN).
-- A very light SVG paper grain sits on the body — texture, not a gradient.
+- **Headings** Jost, **body** Nunito Sans, **admin** Vazirmatn. The first two are self-hosted via
+  `@fontsource` (no Google Fonts request, no layout shift, no third-party font CDN).
+- Contrast, measured: ink on paper 14.2:1, muted on paper 4.9:1, red on paper 8.0:1. `muted` drops
+  under 4.5 on cream, so body text there is ink.
+- No em dashes and no en dashes anywhere in public copy, in the print files, or in the database
+  rows the site renders.
+- A very light SVG paper grain sits on the body: texture, not a gradient.
 - The only things that move by themselves are the cat's first stroke and the calendar's tear.
   Every other motion is a response to a tap, drag, or page change.
 - `prefers-reduced-motion: reduce` removes the drawing, the page peel and the card exits
@@ -120,7 +138,7 @@ All of them are documented in `.env.example`. The important rule:
 
 ## Affiliate rules
 
-- Every affiliate link points **directly at the store's product page** — no redirect domains,
+- Every affiliate link points **directly at the store's product page**: no redirect domains,
   no shorteners, no intermediate hop on this site.
 - Items flagged `is_amazon` render "As an Amazon Associate I earn from qualifying purchases."
   directly beside the link, and outbound affiliate links carry `rel="sponsored nofollow"`.
@@ -141,7 +159,7 @@ All of them are documented in `.env.example`. The important rule:
 ## Deploy
 
 1. Push to GitHub.
-2. Import the repo in Vercel — the framework is detected automatically.
+2. Import the repo in Vercel. The framework is detected automatically.
 3. Add the environment variables from `.env.example` in **Project → Settings → Environment
    Variables** (set `NEXT_PUBLIC_SITE_URL` to the production domain).
 4. Deploy, then test on a real phone.

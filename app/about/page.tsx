@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SleepingCat } from "@/components/ink/sleeping-cat";
-import { Tape, CatMark, WaveDivider } from "@/components/ink/marks";
+import { CatMark } from "@/components/ink/marks";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -16,13 +16,10 @@ export default function AboutPage() {
     <div className="wrap max-w-2xl py-10 sm:py-16">
       <h1 className="type-h1">About the studio</h1>
 
-      {/* the mascot, pinned to the page like a print on a wall */}
-      <figure className="relative mt-7 rotate-[-1.2deg] border border-ink/10 bg-cream/60 p-4">
-        <Tape className="-top-2.5 left-8 -rotate-6" />
-        <div className="flex items-center gap-5">
-          <SleepingCat className="h-20 w-24 shrink-0 text-ink/75" />
-          <figcaption className="type-note text-ink/70">Miso, who sleeps through the work.</figcaption>
-        </div>
+      {/* the mascot, at rest */}
+      <figure className="mt-8 flex items-center gap-6">
+        <SleepingCat className="h-20 w-24 shrink-0 text-ink/80" />
+        <figcaption className="type-meta">Miso, who sleeps through the work.</figcaption>
       </figure>
 
       <div className="mt-7 space-y-4">
@@ -32,8 +29,7 @@ export default function AboutPage() {
         </p>
         <p className="type-body">
           The free pages exist because paper is cheap and planners are not. If one of them slows your
-          morning down for a minute, it did its job. The prints pay for the next batch of paper and
-          the ink.
+          morning down for a minute, it did its job.
         </p>
         <p className="type-body">
           A few of the tools I use are on the{" "}
@@ -47,8 +43,6 @@ export default function AboutPage() {
           spells out.
         </p>
       </div>
-
-      <WaveDivider className="my-8 h-3 w-full text-ink/15" />
 
       <div className="space-y-5">
         <div>
@@ -72,7 +66,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div className="mt-9 border-t border-ink/12 pt-5">
+      <div className="mt-9 border-t border-ink/10 pt-5">
         <h2 className="type-h3">Write to me</h2>
         <a
           href={`mailto:${SITE.email}`}

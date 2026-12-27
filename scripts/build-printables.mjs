@@ -13,7 +13,7 @@
  * Needs `pdfkit` and `sharp` (dev dependencies), the outlined glyphs in
  * scripts/font-atlas.json, and Jost TTFs in $PRINT_FONT_DIR for the PDFs:
  *
- *   python3 -c "from fontTools.ttLib import TTFont; f=TTFont('node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2'); f.flavor=None; f.save('/tmp/brand-fonts/jost-500.ttf')"
+ *   python3 scripts/fonts.py    (writes scripts/fonts/jost-400.ttf and -500.ttf)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +23,8 @@ import sharp from "sharp";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT_FILES = path.join(ROOT, "public/files");
 const OUT_PREVIEWS = path.join(ROOT, "public/previews");
-const FONT_DIR = process.env.PRINT_FONT_DIR || "/tmp/brand-fonts";
+// The TTFs live in the repo (scripts/fonts), so a fresh clone can rebuild the PDFs.
+const FONT_DIR = process.env.PRINT_FONT_DIR || "scripts/fonts";
 const ATLAS = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/font-atlas.json"), "utf8"));
 
 const INK = "#151318";
@@ -231,7 +232,7 @@ function plannerPage(w, h) {
   const rowH = (h - 34 - top) / 7;
   const items = [
     K.text(m, 34, "THE WEEK", { size: 28, weight: 500, tracking: 0.12 }),
-    K.text(m, 43, "no dates — start it on any Monday", { size: 9.5, opacity: 0.68 }),
+    K.text(m, 43, "no dates, so any Monday works", { size: 9.5, opacity: 0.68 }),
     mark(right - 36, 28, 36),
     K.line(m, top - 6, right, top - 6, { w: 0.4, c: INK }),
   ];

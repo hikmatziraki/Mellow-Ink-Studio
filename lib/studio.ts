@@ -57,7 +57,7 @@ const seedImages: ArtworkImage[] = (
       slug: "january-2027",
       title: "January 2027",
       description:
-        "The first sheet of the year, ruled by hand. A4 and US Letter in one file — print at 100%.",
+        "The first sheet of the year, ruled by hand. A4 and US Letter in one file. Print at 100%.",
       alt_text: "An undated January 2027 calendar page ruled in fine ink lines, weekends in red",
       tags: ["calendar", "printable", "year"],
       preview_path: "/previews/january-2027.png",
