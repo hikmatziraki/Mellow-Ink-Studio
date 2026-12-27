@@ -12,6 +12,7 @@ import "@fontsource/zen-kaku-gothic-new/latin-700.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { MobileTabBar } from "@/components/mobile-tabbar";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -52,8 +53,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main" className="pb-16 sm:pb-0">
+          {children}
+        </main>
         <SiteFooter />
+        <MobileTabBar />
       </body>
     </html>
   );
