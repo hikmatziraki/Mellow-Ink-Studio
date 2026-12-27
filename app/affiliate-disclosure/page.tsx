@@ -60,8 +60,8 @@ export default function AffiliatePage() {
         <section>
           <h2 className="type-h3">My own work</h2>
           <p className="type-body mt-1">
-            Prints and paper goods sold here are mine. Those are not affiliate links; buying one
-            pays for the next batch of paper.
+            Every printable on this site is mine and every one is free. None of those links are
+            affiliated, and nothing on this site is for sale.
           </p>
         </section>
       </div>

@@ -1,7 +1,7 @@
 export const SITE = {
   name: "MellowInk Studio",
   short: "MellowInk",
-  tagline: "Free printables and small paper goods, drawn in one ink line.",
+  tagline: "Free printables, drawn in one ink line. Everything here is free.",
   email: "hello@mellowink.studio",
   instagram: "https://instagram.com/mellowink.studio",
 } as const;
@@ -12,7 +12,6 @@ export const SITE = {
  */
 export const NAV = [
   { href: "/freebies", label: "Free pages" },
-  { href: "/shop", label: "Shop" },
   { href: "/picks", label: "Picks" },
   { href: "/about", label: "About" },
 ] as const;

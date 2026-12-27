@@ -1,5 +1,5 @@
 import { SleepingCat } from "./sleeping-cat";
-import type { ArtworkImage, Study } from "@/lib/studio";
+import { publicAssetUrl, type ArtworkImage, type Study } from "@/lib/studio";
 
 /**
  * The artwork plate.
@@ -31,8 +31,7 @@ export function ArtPlate({
             : "aspect-[4/5]";
 
   if (image.preview_path) {
-    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const src = base ? `${base}/storage/v1/object/public/public/${image.preview_path}` : null;
+    const src = publicAssetUrl(image.preview_path);
     if (src) {
       // eslint-disable-next-line @next/next/no-img-element
       return (

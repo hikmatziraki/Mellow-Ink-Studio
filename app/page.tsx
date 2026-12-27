@@ -12,11 +12,9 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const images = await getImages();
-  const free = images.filter((i) => i.type === "free");
-  const paid = images.filter((i) => i.type === "paid");
-  const freePreview = free.slice(0, 3);
-  const featured = paid[0];
-  const order: Record<string, number> = { calendar: 0, tracker: 1, wallpaper: 2 };
+  // the three that answer "what is this place": a calendar, a tracker, a print
+  const order: Record<string, number> = { calendar: 0, tracker: 1, print: 2, sticker: 3, wallpaper: 4 };
+  const freePreview = [...images].sort((a, b) => (order[a.study] ?? 9) - (order[b.study] ?? 9)).slice(0, 3);
 
   return (
     <>
@@ -46,7 +44,7 @@ export default async function HomePage() {
           </h1>
 
           <p className="type-body mt-4 max-w-[24rem]">
-            Calendars, trackers and wallpapers in one ink line. Free to print at home.
+            Calendars, trackers, planners, prints and wallpapers — one ink line, all free to print at home.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -54,8 +52,8 @@ export default async function HomePage() {
               Get a free page
               <ArrowMark className="h-3.5 w-3.5" />
             </Link>
-            <Link href="/shop" className="btn btn-line">
-              Shop prints
+            <Link href="/about" className="btn btn-line">
+              About the studio
             </Link>
           </div>
 
@@ -89,9 +87,7 @@ export default async function HomePage() {
           </div>
 
           <ul className="mt-5 grid grid-cols-3 gap-3 sm:gap-6">
-            {[...freePreview]
-              .sort((a, b) => (order[a.study] ?? 9) - (order[b.study] ?? 9))
-              .map((item) => (
+            {freePreview.map((item) => (
                 <li key={item.id}>
                   <Link href={`/p/${item.slug}`} className="group block">
                     <ArtPlate image={item} ratio="1/1" />
@@ -104,38 +100,26 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* one print, then out */}
-      {featured && (
-        <section className="wrap mt-12 border-t border-ink/12 pt-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 className="type-h2">From the shop</h2>
-            <Link
-              href="/shop"
-              className="ink-link flex items-center gap-1.5 font-heading text-[0.68rem] tracking-[0.12em] text-ink/70 uppercase"
-            >
-              All prints
-              <ArrowMark className="h-3 w-3" />
-            </Link>
+      {/* the whole promise, in one sentence, because it is unusual */}
+      <section className="wrap mt-12 border-t border-ink/12 pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="max-w-[30rem]">
+            <h2 className="type-h2">No shop, no checkout</h2>
+            <p className="type-body mt-1.5">
+              There is nothing to buy here. Every page — the calendar, the trackers, the prints,
+              the stickers, both wallpapers — is free to download and print. If it ever stops being
+              free, this line goes away first.
+            </p>
           </div>
-
-          <div className="mt-5 flex items-center gap-4 sm:gap-6">
-            <Link href={`/p/${featured.slug}`} className="w-28 shrink-0 sm:w-40">
-              <ArtPlate image={featured} ratio="4/5" />
-            </Link>
-            <div className="min-w-0">
-              <Link href={`/p/${featured.slug}`} className="ink-link text-ink">
-                <span className="type-h3">{featured.title}</span>
-              </Link>
-              <p className="type-meta mt-1.5 max-w-[26rem]">{featured.description}</p>
-              <p className="mt-1.5 text-[0.9rem] text-ink/70">{featured.price_label ?? "Price on request"}</p>
-              <Link href={`/p/${featured.slug}`} className="btn btn-ink mt-3">
-                See the print
-                <ArrowMark className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
+          <Link
+            href="/freebies"
+            className="ink-link flex items-center gap-1.5 font-heading text-[0.68rem] tracking-[0.12em] text-ink/70 uppercase"
+          >
+            All seven pages
+            <ArrowMark className="h-3 w-3" />
+          </Link>
+        </div>
+      </section>
 
       {/* one email a month, plainly stated */}
       <section className="wrap mt-12">

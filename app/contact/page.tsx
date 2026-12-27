@@ -37,10 +37,10 @@ export default function ContactPage() {
         </div>
 
         <div>
-          <h2 className="type-h3">Prints and paper goods</h2>
+          <h2 className="type-h3">Printing at home</h2>
           <p className="type-body mt-1">
-            Ask about paper, size or shipping before you order. I would rather answer than take a
-            return.
+            Ask about paper weight, printer settings or which size to choose. Nothing here is
+            ordered or shipped: the files are yours the moment you download them.
           </p>
         </div>
 

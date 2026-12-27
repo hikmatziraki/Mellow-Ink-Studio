@@ -4,10 +4,12 @@ import type { Pick } from "@/lib/database.types";
 /**
  * Public reads for the artwork.
  *
- * The schema exists in Supabase (images, collections, picks, settings).
- * Until the studio uploads real scans, the fallbacks below keep the page
- * honest: they describe the work that is coming, and every plate on screen
- * is drawn in SVG by us — never a stock photo or a borrowed illustration.
+ * Everything the studio publishes is free. The files themselves are served
+ * from public/files by this site, and the previews in public/previews are
+ * drawn by scripts/build-printables.mjs from the same geometry as the PDF —
+ * so what you see on the page is a sheet you can print, not a mock-up.
+ * Rows in Supabase win over the seeds below; the seeds keep the site whole
+ * if the database is unreachable.
  */
 
 export type ImageKind = "free" | "paid" | "affiliate";
@@ -25,11 +27,11 @@ export type ArtworkImage = {
   price_label: string | null;
   preview_path: string | null;
   preview_small_path: string | null;
-  /** public PDF/PNG in the `public` storage bucket, when the file exists */
+  /** a path under public/ (starts with a slash) or an object in the bucket */
   download_path: string | null;
   is_published: boolean;
   position: number;
-  /** placeholder drawing to show while no file is uploaded yet */
+  /** which drawing the plate falls back to when there is no preview yet */
   study: Study;
 };
 
@@ -44,125 +46,126 @@ export type Collection = {
   position: number;
 };
 
-const seedImages: ArtworkImage[] = [
-  {
-    id: "seed-img-1",
-    slug: "january-2027",
-    title: "January 2027",
-    description:
-      "Twelve undated pages, one per month, ruled by hand. Print at 100% on A4 or US Letter.",
-    alt_text: "An undated tear-off calendar page for January 2027 ruled in fine ink lines",
-    tags: ["calendar", "new year", "printable"],
-    collection_id: "seed-col-1",
-    type: "free",
-    button_url: null,
-    price_label: null,
-    preview_path: null,
-    preview_small_path: null,
-    download_path: null,
-    is_published: true,
-    position: 1,
-    study: "calendar",
-  },
-  {
-    id: "seed-img-2",
-    slug: "sleeping-cat-tracker",
-    title: "Sleeping cat tracker",
-    description: "One line for every good day. Miso naps until the month fills up.",
-    alt_text: "A habit tracker sheet with a small sleeping cat drawn in one ink line",
-    tags: ["tracker", "cat", "habits"],
-    collection_id: "seed-col-1",
-    type: "free",
-    button_url: null,
-    price_label: null,
-    preview_path: null,
-    preview_small_path: null,
-    download_path: null,
-    is_published: true,
-    position: 2,
-    study: "tracker",
-  },
-  {
-    id: "seed-img-3",
-    slug: "blush-paper-wallpaper",
-    title: "Blush paper",
-    description: "A blush sheet for your phone. Save it to your photos and set it as wallpaper.",
-    alt_text: "A blush pink phone wallpaper with a single fine ink line across it",
-    tags: ["wallpaper", "phone", "blush"],
-    collection_id: "seed-col-2",
-    type: "free",
-    button_url: null,
-    price_label: null,
-    preview_path: null,
-    preview_small_path: null,
-    download_path: null,
-    is_published: true,
-    position: 3,
-    study: "wallpaper",
-  },
-  {
-    id: "seed-img-4",
-    slug: "slow-days-print-set",
-    title: "Slow Days: three prints",
-    description:
-      "Three small prints: the sleeping cat, a kettle, and one long breath. Posted flat from the studio.",
-    alt_text: "Three small line-art prints laid out on a warm paper background",
-    tags: ["prints", "cat", "set"],
-    collection_id: "seed-col-3",
-    type: "paid",
-    button_url: null,
-    price_label: "$32",
-    preview_path: null,
-    preview_small_path: null,
-    download_path: null,
-    is_published: true,
-    position: 4,
-    study: "print",
-  },
-  {
-    id: "seed-img-5",
-    slug: "cat-sticker-sheet",
-    title: "Sleeping cat stickers",
-    description: "Twelve matte stickers of the cat in various states of not caring.",
-    alt_text: "A sticker sheet of twelve small sleeping cat drawings",
-    tags: ["stickers", "cat", "paper"],
-    collection_id: "seed-col-3",
-    type: "paid",
-    button_url: null,
-    price_label: "$9",
-    preview_path: null,
-    preview_small_path: null,
-    download_path: null,
-    is_published: true,
-    position: 5,
-    study: "sticker",
-  },
-];
+type Seed = Omit<
+  ArtworkImage,
+  "id" | "collection_id" | "type" | "button_url" | "price_label" | "is_published"
+>;
+
+const seedImages: ArtworkImage[] = (
+  [
+    {
+      slug: "january-2027",
+      title: "January 2027",
+      description:
+        "The first sheet of the year, ruled by hand. A4 and US Letter in one file — print at 100%.",
+      alt_text: "An undated January 2027 calendar page ruled in fine ink lines, weekends in red",
+      tags: ["calendar", "printable", "year"],
+      preview_path: "/previews/january-2027.png",
+      preview_small_path: null,
+      download_path: "/files/january-2027.pdf",
+      study: "calendar",
+      position: 1,
+    },
+    {
+      slug: "sleeping-cat-tracker",
+      title: "Sleeping cat tracker",
+      description: "One line for every day you kept it. Thirty-one days, undated, so any month works.",
+      alt_text: "A habit tracker sheet of thirty-one ruled lines with a small sleeping cat",
+      tags: ["tracker", "habits", "cat"],
+      preview_path: "/previews/sleeping-cat-tracker.png",
+      preview_small_path: null,
+      download_path: "/files/sleeping-cat-tracker.pdf",
+      study: "tracker",
+      position: 2,
+    },
+    {
+      slug: "quiet-week-planner",
+      title: "The week",
+      description: "Seven lined days and a margin for notes. No dates: start it on any Monday.",
+      alt_text: "An undated weekly planner page with seven ruled days and a notes margin",
+      tags: ["planner", "week", "printable"],
+      preview_path: "/previews/quiet-week-planner.png",
+      preview_small_path: null,
+      download_path: "/files/quiet-week-planner.pdf",
+      study: "calendar",
+      position: 3,
+    },
+    {
+      slug: "slow-days-print-set",
+      title: "Slow Days: three prints",
+      description:
+        "Three pages to hang: the cat, a cup, and one long breath. Print them at home, or take the file to a shop.",
+      alt_text: "Three line-art prints: a sleeping cat, a cup and one long wavy line",
+      tags: ["prints", "cat", "set"],
+      preview_path: "/previews/slow-days-print-set.png",
+      preview_small_path: null,
+      download_path: "/files/slow-days-print-set.pdf",
+      study: "print",
+      position: 4,
+    },
+    {
+      slug: "cat-sticker-sheet",
+      title: "Sleeping cat stickers",
+      description: "Twelve cats on one sheet, in various states of not caring. Cut on the dashes.",
+      alt_text: "A sticker sheet of twelve small sleeping cat drawings inside dashed circles",
+      tags: ["stickers", "cat", "paper"],
+      preview_path: "/previews/cat-sticker-sheet.png",
+      preview_small_path: null,
+      download_path: "/files/cat-sticker-sheet.pdf",
+      study: "sticker",
+      position: 5,
+    },
+    {
+      slug: "blush-paper-wallpaper",
+      title: "Blush paper",
+      description: "A blush sheet for your phone. Save it to your photos and set it as wallpaper.",
+      alt_text: "A blush pink phone wallpaper with the sleeping cat drawn in one ink line",
+      tags: ["wallpaper", "phone", "blush"],
+      preview_path: "/previews/blush-paper-wallpaper.png",
+      preview_small_path: null,
+      download_path: "/files/blush-paper-wallpaper.png",
+      study: "wallpaper",
+      position: 6,
+    },
+    {
+      slug: "ink-line-desktop",
+      title: "Ink line, wide",
+      description: "One line across a pale screen, almost empty on purpose. 2560 × 1440.",
+      alt_text: "A wide pale desktop wallpaper with the cat and one long ink line",
+      tags: ["wallpaper", "desktop", "ink"],
+      preview_path: "/previews/ink-line-desktop.png",
+      preview_small_path: null,
+      download_path: "/files/ink-line-desktop.png",
+      study: "wallpaper",
+      position: 7,
+    },
+  ] satisfies Seed[]
+).map((seed) => ({
+  ...seed,
+  id: `seed-img-${seed.position}`,
+  collection_id: null,
+  type: "free" as ImageKind,
+  button_url: null,
+  price_label: null,
+  is_published: true,
+}));
 
 const seedCollections: Collection[] = [
   {
     id: "seed-col-1",
-    slug: "january-2027",
-    title: "January 2027",
-    description: "The tear-off calendar and the tracker that goes with it. Free, always.",
+    slug: "paper",
+    title: "Paper",
+    description: "Calendars and trackers, one page a month.",
     cover_image_id: "seed-img-1",
     position: 1,
   },
   {
     id: "seed-col-2",
-    slug: "paper-studies",
-    title: "Paper studies",
-    description: "Wallpapers made from the same sheets I draw on.",
-    cover_image_id: "seed-img-3",
+    slug: "screens",
+    title: "Screens",
+    description: "The same line, for a phone and a desk.",
+    cover_image_id: "seed-img-6",
     position: 2,
-  },
-  {
-    id: "seed-col-3",
-    slug: "prints",
-    title: "Prints & paper goods",
-    description: "Small runs, printed and packed by hand.",
-    cover_image_id: "seed-img-4",
-    position: 3,
   },
 ];
 
@@ -283,4 +286,30 @@ export function coverFor(collection: Collection, images: ArtworkImage[]) {
 
 export function imagesIn(collection: Collection, images: ArtworkImage[]) {
   return images.filter((i) => i.collection_id === collection.id);
+}
+
+/**
+ * A file path from the database or a seed. Anything starting with a slash is
+ * served by this site from public/; anything else is an object in the
+ * Supabase `public` bucket.
+ */
+export function publicAssetUrl(path: string | null): string | null {
+  if (!path) return null;
+  if (path.startsWith("/")) return path;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return null;
+  return `${base}/storage/v1/object/public/public/${path.replace(/^\/+/, "")}`;
+}
+
+/** What to tell somebody about the file they are about to take. */
+export function fileNote(study: Study): string {
+  if (study === "wallpaper") return "PNG. Save it to your photos and set it as your wallpaper.";
+  return "PDF for A4 and US Letter, print at 100%. Personal use only, not for resale.";
+}
+
+/** Letters after the dot, for the small "what you get" line. */
+export function fileKind(path: string | null): string {
+  if (!path) return "file";
+  const ext = path.split(".").pop()?.toLowerCase();
+  return ext === "pdf" ? "PDF" : ext === "png" ? "PNG" : "file";
 }

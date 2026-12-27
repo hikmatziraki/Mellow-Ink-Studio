@@ -22,19 +22,19 @@ export function SiteFooter() {
 
         <div className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-3">
           <FooterColumn
-            title="Studio"
+            title="Pages"
             links={[
               { href: "/freebies", label: "Free pages" },
-              { href: "/shop", label: "Shop" },
               { href: "/picks", label: "Picks" },
+              { href: "/contact", label: "Contact" },
             ]}
           />
           <FooterColumn
-            title="About"
+            title="Studio"
             links={[
               { href: "/about", label: "The studio" },
-              { href: "/contact", label: "Contact" },
               { href: "/license", label: "Licence" },
+              { href: "/privacy", label: "Privacy" },
             ]}
           />
           <FooterColumn

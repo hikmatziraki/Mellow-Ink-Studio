@@ -44,10 +44,11 @@ export default function LicensePage() {
         </section>
 
         <section>
-          <h2 className="type-h3">Paid work</h2>
+          <h2 className="type-h3">Printing them yourself</h2>
           <p className="type-body mt-1">
-            Prints you buy are yours to hang, gift or resell as a physical object, but not to
-            reproduce. Commercial use of any artwork needs a written licence.{" "}
+            You may print as many copies as you like for your own home, your own classroom or as a
+            gift. Because the files are free, nothing here is sold: there is no order, no shipping
+            and no return. Commercial use of any artwork needs a written licence.{" "}
             <Link href="/contact" className="ink-link text-ink">
               write to me
             </Link>{" "}

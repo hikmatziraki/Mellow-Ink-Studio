@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s · MellowInk Studio",
   },
   description:
-    "Free monthly printables, wallpapers and small paper goods from a one-person illustration studio. A sleeping cat, a sheet of paper, and no rush at all.",
+    "Free printables and wallpapers from a one-person illustration studio: calendars, trackers, planners, prints and sticker sheets. A sleeping cat, a sheet of paper, and no rush at all.",
   openGraph: {
     type: "website",
     siteName: "MellowInk Studio",
