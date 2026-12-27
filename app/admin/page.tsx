@@ -198,16 +198,16 @@ function summarize(events: EventRow[]) {
   let subscribers = 0;
 
   for (const e of events) {
-    if (e.type === "subscribe") {
+    if (e.type === "signup") {
       subscribers += 1;
       continue;
     }
     if (e.type === "download") downloads += 1;
-    if (e.type === "click") clicks += 1;
+    if (e.type === "outbound_click") clicks += 1;
     const slug = e.slug ?? "unknown";
     const row = map.get(slug) ?? { slug, downloads: 0, clicks: 0 };
     if (e.type === "download") row.downloads += 1;
-    if (e.type === "click") row.clicks += 1;
+    if (e.type === "outbound_click") row.clicks += 1;
     map.set(slug, row);
   }
 

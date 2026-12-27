@@ -1,6 +1,11 @@
-/** Fire-and-forget analytics into the events table. Never blocks the UI. */
+export type EventType = "page_view" | "download" | "outbound_click" | "signup";
+
+/**
+ * Fire-and-forget analytics. It never blocks the interface, never carries an
+ * IP address, and the server decides what is actually stored.
+ */
 export function track(payload: {
-  type: "click" | "download" | "subscribe";
+  type: EventType;
   slug?: string;
   meta?: Record<string, unknown>;
 }) {

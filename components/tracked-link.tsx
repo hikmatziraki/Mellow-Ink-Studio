@@ -15,7 +15,7 @@ export function TrackedLink({
       {...rest}
       onClick={(e) => {
         rest.onClick?.(e);
-        track({ type: "click", slug, meta: { href } });
+        track({ type: "outbound_click", slug, meta: { href } });
       }}
     >
       {children}

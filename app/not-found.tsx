@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SleepingCat } from "@/components/sleeping-cat";
+import { SleepingCat } from "@/components/ink/sleeping-cat";
 
 export default function NotFound() {
   return (

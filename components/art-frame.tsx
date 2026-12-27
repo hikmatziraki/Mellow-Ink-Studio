@@ -1,4 +1,4 @@
-import { SleepingCat } from "./sleeping-cat";
+import { SleepingCat } from "./ink/sleeping-cat";
 
 /**
  * Placeholder artwork. Until real scans are uploaded, every card shows a

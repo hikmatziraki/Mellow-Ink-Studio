@@ -27,7 +27,7 @@ export function SubscribeForm({ compact = false }: { compact?: boolean }) {
       }
       setState("ok");
       setMessage("You're in. The next free page lands in your inbox.");
-      track({ type: "subscribe" });
+      track({ type: "signup" });
     } catch {
       setState("error");
       setMessage("Network hiccup. Please try again.");

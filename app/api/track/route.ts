@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 
-const ALLOWED = new Set(["click", "download", "subscribe"]);
+const ALLOWED = new Set(["page_view", "download", "outbound_click", "signup"]);
 
 const hits = new Map<string, { count: number; reset: number }>();
 const WINDOW_MS = 60 * 1000;

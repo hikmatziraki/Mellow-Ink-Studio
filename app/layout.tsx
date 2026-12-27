@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-// Self-hosted brand fonts (no Google Fonts request, no render-blocking CDN).
-// Jost — headings. Zen Kaku Gothic New — body copy.
+// Self-hosted brand fonts — no Google Fonts request, no layout shift.
 import "@fontsource/jost/latin-400.css";
 import "@fontsource/jost/latin-500.css";
 import "@fontsource/jost/latin-600.css";
@@ -10,19 +9,21 @@ import "@fontsource/zen-kaku-gothic-new/latin-500.css";
 import "@fontsource/zen-kaku-gothic-new/latin-700.css";
 
 import "./globals.css";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/ink/site-header";
+import { SiteFooter } from "@/components/ink/site-footer";
+import { MobileTabBar } from "@/components/ink/mobile-tabbar";
+import { PageView } from "@/components/ink/page-view";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MellowInk Studio — slow line-art printables",
+    default: "MellowInk Studio — free printables, drawn by hand",
     template: "%s · MellowInk Studio",
   },
   description:
-    "Free monthly printables, wallpapers and slow line-art goods drawn by hand. A sleeping cat, a sheet of paper, and no rush at all.",
+    "Free monthly printables, wallpapers and small paper goods from a one-person illustration studio. A sleeping cat, a sheet of paper, and no rush at all.",
   openGraph: {
     type: "website",
     siteName: "MellowInk Studio",
@@ -44,16 +45,20 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="paper-grain min-h-dvh antialiased">
+      <body className="min-h-dvh antialiased">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
         >
           Skip to content
         </a>
+        <PageView />
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main" className="pb-16 sm:pb-0">
+          {children}
+        </main>
         <SiteFooter />
+        <MobileTabBar />
       </body>
     </html>
   );

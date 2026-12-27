@@ -52,7 +52,7 @@ export type Subscriber = {
 
 export type EventRow = {
   id: string;
-  type: "click" | "download" | "subscribe";
+  type: "page_view" | "download" | "outbound_click" | "signup";
   slug: string | null;
   meta: Record<string, unknown> | null;
   created_at: string;
