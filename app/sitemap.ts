@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/shop", priority: 0.8, freq: "weekly" },
     { path: "/picks", priority: 0.7, freq: "monthly" },
     { path: "/about", priority: 0.5, freq: "yearly" },
+    { path: "/contact", priority: 0.4, freq: "yearly" },
+    { path: "/license", priority: 0.3, freq: "yearly" },
     { path: "/privacy", priority: 0.2, freq: "yearly" },
     { path: "/affiliate-disclosure", priority: 0.3, freq: "yearly" },
   ];
