@@ -63,13 +63,13 @@ export function SparkMark({ className = "" }: MarkProps) {
 
 export function CatMark({ className = "" }: MarkProps) {
   return (
-    <svg viewBox="0 0 28 20" className={className} {...base}>
-      <path d="M3.2 16.2c0-4.4 3.4-7.2 8.2-7.2 1.9 0 3.5.4 4.8 1.1" />
-      <path d="M16.2 10.1l1.4-3.1 2 2.3" />
-      <path d="M19.6 9.3c2.4.9 4.1 3 4.1 5.6" />
-      <path d="M10.9 12.6h.01M14.1 12.4h.01" strokeWidth={1.8} />
-      <path d="M11.9 14.6c.8.7 1.7.7 2.5 0" opacity={0.75} />
-      <path d="M20.1 16.4c1.7.6 3 .4 4.4-.6" opacity={0.5} />
+    // the same drawing as public/brand/logo-mark.svg, weighted for small sizes
+    <svg viewBox="0 0 124 80" className={className} {...base} strokeWidth={6}>
+      <path d="M86 45C82 32 68 24 52 25 36 26 24 34 20 46" />
+      <path d="M20 46c-10 2-14 12-6 16 6 3 12 0 13-4" />
+      <path d="M88 55C84 49 86 40 90 36L92 21l9 10c3-2 6-2 9 1l5-12 3 18c1 12-7 22-18 22-6 0-10-2-12-5z" />
+      <path d="M94 45c2.2 2.2 4.6 2.2 6.8 0" strokeWidth={5} />
+      <path d="M102 51l2.2 1.8-2.2 1.6" strokeWidth={4.2} />
     </svg>
   );
 }
