@@ -32,6 +32,7 @@ export default async function PicksPage() {
           with no redirects and no link shorteners.
         </p>
 
+        {picks.length > 0 && (
         <div className="notice mt-4">
           <p className="text-[0.86rem] leading-relaxed text-ink/75">
             {amazon && `${AMAZON_DISCLOSURE} `}
@@ -43,6 +44,7 @@ export default async function PicksPage() {
             .
           </p>
         </div>
+        )}
       </header>
 
       {GROUPS.map((group) => {
@@ -84,9 +86,26 @@ export default async function PicksPage() {
         );
       })}
 
-      <p className="type-meta mt-8">
-        Anything I stop using comes off this page, link or no link.
-      </p>
+      {picks.length === 0 && (
+        <div className="mt-9 border-t border-ink/12 pt-6">
+          <h2 className="type-h2">Nothing here yet</h2>
+          <p className="type-body mt-2 max-w-[32rem]">
+            This list is being rebuilt, and an empty page is more honest than a link to something I
+            haven&apos;t used. If you want to know which paper, pen or frame I actually reach for,
+            ask me and I&apos;ll answer in a sentence.
+          </p>
+          <Link href="/contact" className="btn btn-line mt-4">
+            Write to me
+            <ArrowMark className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
+      {picks.length > 0 && (
+        <p className="type-meta mt-8">
+          Anything I stop using comes off this page, link or no link.
+        </p>
+      )}
     </div>
   );
 }
