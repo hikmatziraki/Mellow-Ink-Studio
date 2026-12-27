@@ -52,7 +52,7 @@ export function measure(str, { family = "nunito", weight = 400, size = 16, track
   return w - (str.length ? tracking * size : 0);
 }
 
-function glyphs(str, { family, weight, size, tracking, x, y, fill }) {
+function glyphs(str, { family, weight, size, tracking, x, y, fill, opacity = 1 }) {
   const f = face(family, weight);
   const scale = size / f.upem;
   const out = [];
@@ -69,7 +69,8 @@ function glyphs(str, { family, weight, size, tracking, x, y, fill }) {
     }
     cx += tracking * size;
   }
-  return `<g fill="${fill}">${out.join("")}</g>`;
+  const o = opacity === 1 ? "" : ` opacity="${opacity}"`;
+  return `<g fill="${fill}"${o}>${out.join("")}</g>`;
 }
 
 export function sheet(w, h, bg = C.paper) {
@@ -79,7 +80,17 @@ export function sheet(w, h, bg = C.paper) {
   const images = [];
 
   const T = (str, opts) => {
-    const o = { family: "nunito", weight: 400, size: 16, tracking: 0, x: 0, y: 0, fill: C.ink, layer: "top" };
+    const o = {
+      family: "nunito",
+      weight: 400,
+      size: 16,
+      tracking: 0,
+      x: 0,
+      y: 0,
+      fill: C.ink,
+      opacity: 1,
+      layer: "top",
+    };
     const m = { ...o, ...opts };
     (m.layer === "base" ? base : top).push(glyphs(str, m));
   };
@@ -90,6 +101,9 @@ export function sheet(w, h, bg = C.paper) {
 
     /** text with its baseline at y, starting at x */
     text: T,
+
+    /** how wide a string will be, in the same units */
+    width: measure,
 
     /** text ending at x */
     textRight(str, opts = {}) {

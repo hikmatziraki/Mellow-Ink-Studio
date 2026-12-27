@@ -17,7 +17,7 @@ mockups.
 
 ## 1. Where the project actually stands
 
-This studio site already exists and is live at `mellowink-studio.vercel.app`. It is not an
+This studio site already exists and is live at `mellowink.vercel.app`. It is not an
 empty folder. It has seven finished printables with real PDF and PNG files, a working admin
 panel in Dari, a Supabase database, and a deploy pipeline.
 
@@ -53,7 +53,7 @@ What is missing, and what Stage 2 to 6 add:
 | `/p/[slug]` | One printable or one wallpaper | exists, restyle and extend |
 | `/collections` | Small set of collections, not a card wall | new |
 | `/c/[slug]` | One collection and the pieces in it | new |
-| `/shop` | Shop, with the honest state described in section 11 | new |
+| `/shop` | Not a destination: answers 308 and sends you to `/freebies` | new |
 | `/picks` | Curated recommendations with notes | exists, needs real links |
 | `/search` | Search titles, tags and collections | new |
 | `/about` | Who draws this | exists, restyle |
@@ -257,7 +257,8 @@ download link is in the page HTML before any animation runs.
 
 ## 10. The gap list, in order of work
 
-1. Palette and type tokens, applied across every existing page.
+1. Palette and type tokens, applied across every existing page, keeping the simpler layout
+   of the second preview: one action in the hero, no card subtitles, one signup row.
 2. Copy pass: remove every dash from `app`, `components`, `lib`, the database rows, and the
    printable sheets, then regenerate the files.
 3. `/collections` and `/c/[slug]`, grouping the seven pieces into two or three honest
@@ -276,29 +277,32 @@ download link is in the page HTML before any animation runs.
 
 ---
 
-## 11. Decisions I need from you
+## 11. Decisions taken
 
-**Shop.** The brief lists a shop and a featured product, but you also told me everything is
-free. Both can be true: the shop page can exist and say plainly that nothing is for sale
-yet, and paid items can be added later without rebuilding anything. I need to know which
-you want, because it decides whether `/shop` is a page or a redirect.
+**Shop.** Everything stays free. `/shop` exists as a permanent 308 to `/freebies` so old
+links and Pinterest pins never break, and the word Shop does not sit in the menu.
 
-**Palette.** The previews use the softer ink `#302523` and the quieter cream from the brief.
-Today's site uses a darker ink `#151318`. Say which you prefer and I will use it everywhere,
-including the print files.
+**Palette and type.** The palette in section 5 and the type in section 6 are the ones the
+previews use. Ink is the softer `#302523`.
 
-**Hosting.** This matters and I will not spend your money without an answer. Vercel's free
-Hobby plan does not permit commercial use, and this is a commercial site. The options are
-Vercel Pro at about 20 dollars a month, or moving to Cloudflare Pages on the free tier,
-which does allow commercial use and keeps the same Supabase database. Both work. The
-tradeoff is money against about half a day of migration.
+**Hosting.** Staying on Vercel Hobby for now, by your decision. One honest note, written
+once: Vercel's Hobby terms do not cover commercial use, so the site sits slightly outside
+them until it moves. Moving to Cloudflare Pages later is free and does not touch Supabase.
 
-**Domain.** Pinterest needs a real domain to claim the site. If you already own one, tell me
-the name and I will connect it. If not, we can launch on the Vercel address and claim later.
+**Domain.** `mellowink.vercel.app` is live and free. The old address
+`mellowink-studio.vercel.app` still answers, so nothing that was shared breaks. A real domain
+is still needed before Pinterest will let us claim the site.
+
+## 12. Decisions I still need
+
+Nothing blocks Stage 2. Two things will need you later:
+
+- A real domain, before the Pinterest claim in Stage 5.
+- A decision on hosting, whenever you are ready to sell or to move to Cloudflare.
 
 ---
 
-## 12. What each stage will deliver
+## 13. What each stage will deliver
 
 - Stage 2: the approved design built on a private repository, small commits, README and
   `.env.example`, running locally.
