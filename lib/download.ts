@@ -44,3 +44,25 @@ export function publicDownloadUrl(path: string | null): string | null {
   const name = downloadFileName(path) ?? "file";
   return `${safe}?download=${encodeURIComponent(name)}`;
 }
+
+/**
+ * Letters after the dot, said the way the file is talked about. The studio owner
+ * can send a JPG from a phone, so the page has to read the letters rather than
+ * assume a PDF.
+ */
+export function fileKind(path: string | null): string {
+  const ext = path?.split("?")[0].split(".").pop()?.toLowerCase();
+  if (ext === "pdf") return "PDF";
+  if (ext === "png") return "PNG";
+  if (ext === "jpg" || ext === "jpeg") return "JPG";
+  if (ext === "webp") return "WebP";
+  return "file";
+}
+
+/** One line about the file, honest about which letters it has. */
+export function fileFormatLine(path: string | null): string {
+  const kind = fileKind(path);
+  if (kind === "PDF") return "PDF, ready to print";
+  if (kind === "file") return "Ready to save";
+  return `${kind}, ready to save`;
+}

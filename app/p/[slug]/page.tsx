@@ -4,14 +4,13 @@ import { notFound } from "next/navigation";
 import { ArtPlate } from "@/components/ink/art-plate";
 import { ShareRow } from "@/components/ink/share-row";
 import { TrackedLink } from "@/components/tracked-link";
-import { downloadFileName, publicDownloadUrl } from "@/lib/download";
 import {
+  downloadFileName,
+  fileFormatLine,
   fileKind,
-  getCollections,
-  getImageBySlug,
-  getImages,
-  type Study,
-} from "@/lib/studio";
+  publicDownloadUrl,
+} from "@/lib/download";
+import { getCollections, getImageBySlug, getImages, type Study } from "@/lib/studio";
 
 // A product edited in the admin shows up within a minute, without a rebuild.
 export const revalidate = 60;
@@ -38,7 +37,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /** What the file is, in the fewest honest words. */
 function facts(image: { study: string; download_path: string | null }) {
-  const kind = fileKind(image.download_path);
   const sizes =
     image.study === "wallpaper"
       ? image.download_path?.includes("desktop")
@@ -47,7 +45,7 @@ function facts(image: { study: string; download_path: string | null }) {
       : "A4 and US Letter";
 
   return [
-    ["Format", kind === "PDF" ? "PDF, ready to print" : "PNG, ready to save"],
+    ["Format", fileFormatLine(image.download_path)],
     ["Sizes", sizes],
     ["Licence", "Personal use, free"],
   ] as const;

@@ -297,16 +297,3 @@ export function coverFor(collection: Collection, images: ArtworkImage[]) {
 export function imagesIn(collection: Collection, images: ArtworkImage[]) {
   return images.filter((i) => i.collection_id === collection.id);
 }
-
-/** What to tell somebody about the file they are about to take. */
-export function fileNote(study: Study): string {
-  if (study === "wallpaper") return "PNG. Save it to your photos and set it as your wallpaper.";
-  return "PDF for A4 and US Letter, print at 100%. Personal use only, not for resale.";
-}
-
-/** Letters after the dot, for the small "what you get" line. */
-export function fileKind(path: string | null): string {
-  if (!path) return "file";
-  const ext = path.split(".").pop()?.toLowerCase();
-  return ext === "pdf" ? "PDF" : ext === "png" ? "PNG" : "file";
-}

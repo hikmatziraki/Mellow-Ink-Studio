@@ -251,6 +251,22 @@ check("a file in storage asks storage for it as an attachment", () => {
   }
 });
 
+check("the letters after the dot decide what the file is called", () => {
+  assert.equal(studio.fileKind("/files/january-2027.pdf"), "PDF");
+  assert.equal(studio.fileKind("/files/blush-paper-wallpaper.png"), "PNG");
+  assert.equal(studio.fileKind("files/1798440403105-photo.jpg"), "JPG");
+  assert.equal(studio.fileKind("files/a.jpeg"), "JPG");
+  assert.equal(studio.fileKind("files/a.webp"), "WebP");
+  assert.equal(studio.fileKind(null), "file");
+  assert.equal(studio.fileKind("files/unknown"), "file");
+});
+
+check("the format line never claims a PDF for a picture", () => {
+  assert.equal(studio.fileFormatLine("/files/x.pdf"), "PDF, ready to print");
+  assert.equal(studio.fileFormatLine("files/x.jpg"), "JPG, ready to save");
+  assert.equal(studio.fileFormatLine(null), "Ready to save");
+});
+
 check("the saved name carries no forbidden character", () => {
   const name = studio.downloadFileName("/files/january-2027.pdf");
   assert.equal(name.includes("\u2013") || name.includes("\u2014"), false);
