@@ -12,6 +12,11 @@ everywhere; anon can only read published rows.
 | `events` | downloads, outbound clicks, page views, signups, plus where each one came from (`path`, `referrer_host`, `utm_source`, `utm_medium`), the country code the network reported, and the device and browser the request declared | `/api/track` |
 | `subscribers` | emails from the one-a-month slip, with a consent flag | `/api/subscribe` |
 
+Two checks in this table were written by the first build and still stand: `country` is at
+most two letters, and `device` is one of `mobile`, `tablet`, `desktop`, in lower case. Code
+writes to the table in the words the check allows and makes them pretty only when printing
+them. `events_meta_check` keeps `meta` under 2 KB.
+
 Columns added for the panel after the first build: `path`, `referrer_host`,
 `utm_source`, `utm_medium`, `utm_campaign`, `country`, `device`, `browser`. Every one of
 them may be null, and the panel prints `Not recorded` when it is, rather than filling the

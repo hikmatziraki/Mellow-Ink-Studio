@@ -110,6 +110,11 @@ browser directives such as `width=device-width` are exempt, because the brief ex
 Both export routes answer a signed out visitor with a plain 401, and both send
 `cache-control: no-store`.
 
+A visit is written with a short step down rather than being thrown away: if the database
+refuses the full row (a column it has not caught up with, a word its own check does not allow),
+the visit is saved again with fewer fields, so the count never lies about how many people came.
+`npm run test:admin` holds every key of the row against the list of columns the table really has.
+
 To see what your own visit would record, open `/api/track` in the browser on the device you are
 holding. It answers with the country, the device and the browser it read from that request, and it
 stores nothing, so it is safe to open any time. If it says `Not recorded`, the request carried no
