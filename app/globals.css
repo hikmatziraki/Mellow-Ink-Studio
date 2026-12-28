@@ -108,20 +108,10 @@ body {
 
 .site-frame {
   position: relative;
-  width: calc(100% - 1rem);
-  max-width: 82.5rem;
-  margin: 0.5rem auto 0.75rem;
+  width: 100%;
+  margin: 0;
   background: var(--color-card);
-  border-radius: var(--radius-sheet);
-  box-shadow: var(--shadow-sheet);
   overflow: hidden;
-}
-
-@media (min-width: 640px) {
-  .site-frame {
-    width: calc(100% - 3rem);
-    margin: 1.5rem auto 2rem;
-  }
 }
 
 /* ── typography: one scale, used everywhere ─────────────────────────── */
