@@ -52,15 +52,32 @@ export function countryLabel(code?: string | null): string {
   return countryName(code) ?? NOT_RECORDED;
 }
 
-/** Tablet, Mobile, Desktop. A browser that says nothing gets no label. */
-export function deviceOf(ua?: string | null): string | null {
+/**
+ * The three words the database itself allows, and only those. The table carries
+ * a check that refuses anything else, written in lower case, so the value is
+ * decided here in the same lower case and made pretty only when it is printed.
+ */
+export const DEVICE_VALUES = ["mobile", "tablet", "desktop"] as const;
+
+export type DeviceValue = (typeof DEVICE_VALUES)[number];
+
+export function deviceOf(ua?: string | null): DeviceValue | null {
   const text = ua?.trim();
   if (!text) return null;
-  if (/ipad|tablet|playbook|silk|kindle/i.test(text)) return "Tablet";
+  if (/ipad|tablet|playbook|silk|kindle/i.test(text)) return "tablet";
   // An Android tablet calls itself Android and leaves out the word Mobile.
-  if (/android/i.test(text) && !/mobile/i.test(text)) return "Tablet";
-  if (/mobi|iphone|ipod|android|windows phone|blackberry|opera mini/i.test(text)) return "Mobile";
-  return "Desktop";
+  if (/android/i.test(text) && !/mobile/i.test(text)) return "tablet";
+  if (/mobi|iphone|ipod|android|windows phone|blackberry|opera mini/i.test(text)) return "mobile";
+  return "desktop";
+}
+
+/** The word for a reader: Mobile, Tablet, Desktop. */
+export function deviceLabel(value?: string | null): string {
+  const clean = value?.trim().toLowerCase();
+  if (clean === "mobile") return "Mobile";
+  if (clean === "tablet") return "Tablet";
+  if (clean === "desktop") return "Desktop";
+  return value?.trim() || NOT_RECORDED;
 }
 
 /** The program that rendered the page, in the order that keeps them apart. */
@@ -106,7 +123,7 @@ export function countryRows(events: VisitorEvent[]): VisitorRow[] {
 }
 
 export function deviceRows(events: VisitorEvent[]): VisitorRow[] {
-  return tally(events, (event) => event.device?.trim() || NOT_RECORDED);
+  return tally(events, (event) => deviceLabel(event.device));
 }
 
 export function browserRows(events: VisitorEvent[]): VisitorRow[] {

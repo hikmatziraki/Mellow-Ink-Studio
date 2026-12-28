@@ -144,24 +144,35 @@ const MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15";
 
 check("an iPhone is a phone, and it says Safari", () => {
-  assert.equal(who.deviceOf(IPHONE), "Mobile");
+  assert.equal(who.deviceOf(IPHONE), "mobile");
   assert.equal(who.browserOf(IPHONE), "Safari");
 });
 
 check("an Android phone is a phone, and it says Chrome", () => {
-  assert.equal(who.deviceOf(ANDROID_PHONE), "Mobile");
+  assert.equal(who.deviceOf(ANDROID_PHONE), "mobile");
   assert.equal(who.browserOf(ANDROID_PHONE), "Chrome");
 });
 
 check("an Android tablet is a tablet, not a phone", () => {
-  assert.equal(who.deviceOf(ANDROID_TABLET), "Tablet");
+  assert.equal(who.deviceOf(ANDROID_TABLET), "tablet");
   assert.equal(who.browserOf(ANDROID_TABLET), "Samsung Internet");
 });
 
 check("Edge is not mistaken for Chrome, and a computer is a computer", () => {
-  assert.equal(who.deviceOf(WINDOWS), "Desktop");
+  assert.equal(who.deviceOf(WINDOWS), "desktop");
   assert.equal(who.browserOf(WINDOWS), "Edge");
   assert.equal(who.browserOf(MAC), "Safari");
+});
+
+check("the device word is one the table will accept", () => {
+  for (const ua of [IPHONE, ANDROID_PHONE, ANDROID_TABLET, WINDOWS, MAC]) {
+    const value = who.deviceOf(ua);
+    assert.ok(who.DEVICE_VALUES.includes(value), `the table refuses ${value}`);
+  }
+  assert.deepEqual([...who.DEVICE_VALUES], ["mobile", "tablet", "desktop"]);
+  assert.equal(who.deviceLabel("desktop"), "Desktop");
+  assert.equal(who.deviceLabel("mobile"), "Mobile");
+  assert.equal(who.deviceLabel(null), who.NOT_RECORDED);
 });
 
 check("a visit that reports nothing is Not recorded, never a guess", () => {
@@ -199,7 +210,7 @@ check("the country rows add up to the views counted, gap included", () => {
 
 check("device and browser rows name the gap too", () => {
   const events = [
-    { type: "page_view", device: "Mobile", browser: "Safari" },
+    { type: "page_view", device: "mobile", browser: "Safari" },
     { type: "page_view", device: null, browser: null },
   ];
   assert.deepEqual(who.deviceRows(events), [
@@ -292,7 +303,7 @@ check("a row carries only columns the table has", () => {
   }
   assert.deepEqual(Object.keys(row).sort(), [...record.EVENT_COLUMNS].sort());
   assert.equal(row.country, "PK");
-  assert.equal(row.device, "Mobile");
+  assert.equal(row.device, "mobile");
   assert.equal(row.browser, "Safari");
   assert.equal(row.slug, "calendar-2027");
 });

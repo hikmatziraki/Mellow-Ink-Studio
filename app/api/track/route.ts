@@ -4,6 +4,7 @@ import {
   browserOf,
   countryName,
   countryOf,
+  deviceLabel,
   deviceOf,
   eventRow,
   fallbackRows,
@@ -73,7 +74,7 @@ export async function GET(req: Request) {
     {
       country: countryOf(req),
       countryName: countryName(countryOf(req)),
-      device: deviceOf(userAgent),
+      device: deviceLabel(deviceOf(userAgent)),
       browser: browserOf(userAgent),
       note: "This is what one visit from this browser would record.",
     },
