@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { ArtPlate } from "@/components/ink/art-plate";
 import { ShareRow } from "@/components/ink/share-row";
 import { TrackedLink } from "@/components/tracked-link";
+import { downloadFileName, publicDownloadUrl } from "@/lib/download";
 import {
   fileKind,
   getCollections,
   getImageBySlug,
   getImages,
-  publicAssetUrl,
   type Study,
 } from "@/lib/studio";
 
@@ -72,7 +72,7 @@ export default async function PiecePage({ params }: Params) {
   if (!image) notFound();
 
   const set = collections.find((c) => c.id === image.collection_id);
-  const file = publicAssetUrl(image.download_path);
+  const file = publicDownloadUrl(image.download_path);
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mellowink.vercel.app").replace(/\/$/, "");
   const pageUrl = `${siteUrl}/p/${image.slug}`;
   const siblings = all.filter((i) => i.id !== image.id).slice(0, 3);
@@ -108,6 +108,9 @@ export default async function PiecePage({ params }: Params) {
           <p className="type-label type-label-red mt-6">Free</p>
           <span aria-hidden className="mt-1.5 block h-[1.5px] w-[3.5rem] bg-rose" />
 
+          {/* No new tab and no viewer: the server sends the file as an
+              attachment, and the link asks for a save as well, so one tap is the
+              whole job on a phone. */}
           <div className="mt-6">
             {file ? (
               <TrackedLink
@@ -115,8 +118,7 @@ export default async function PiecePage({ params }: Params) {
                 slug={image.slug}
                 event="download"
                 className="btn btn-red"
-                target="_blank"
-                rel="noopener"
+                download={downloadFileName(image.download_path) ?? true}
               >
                 Download {fileKind(image.download_path)}
               </TrackedLink>

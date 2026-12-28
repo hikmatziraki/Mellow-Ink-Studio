@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 const stats = await import("../lib/admin-stats.ts");
 const pins = await import("../lib/pin-kit.ts");
 const who = await import("../lib/visitor.ts");
+const studio = await import("../lib/download.ts");
 
 let passed = 0;
 function check(name, fn) {
@@ -220,6 +221,39 @@ check("no label the panel prints carries a forbidden character", () => {
   ]) {
     assert.equal(DASHES.test(text), false, text);
   }
+});
+
+/* ── Taking a file ────────────────────────────────────────────────────── */
+
+check("a download link names the file it saves", () => {
+  assert.equal(studio.downloadFileName("/files/january-2027.pdf"), "january-2027.pdf");
+  assert.equal(studio.downloadFileName("/previews/deep/x.png"), "x.png");
+  assert.equal(studio.downloadFileName(null), null);
+  assert.equal(studio.downloadFileName("/files/noextension"), null);
+});
+
+check("a file on this site is linked as it is, no query, no detour", () => {
+  assert.equal(studio.publicDownloadUrl("/files/january-2027.pdf"), "/files/january-2027.pdf");
+  assert.equal(studio.publicDownloadUrl(null), null);
+});
+
+check("a file in storage asks storage for it as an attachment", () => {
+  const before = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  try {
+    assert.equal(
+      studio.publicDownloadUrl("files/January 2027.pdf"),
+      "https://example.supabase.co/storage/v1/object/public/public/files/January%202027.pdf?download=January%202027.pdf",
+    );
+  } finally {
+    if (before === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = before;
+  }
+});
+
+check("the saved name carries no forbidden character", () => {
+  const name = studio.downloadFileName("/files/january-2027.pdf");
+  assert.equal(name.includes("\u2013") || name.includes("\u2014"), false);
 });
 
 /* ── The Pin Kit ──────────────────────────────────────────────────────── */

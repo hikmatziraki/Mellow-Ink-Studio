@@ -14,6 +14,14 @@ import type { Pick } from "@/lib/database.types";
 
 export type ImageKind = "free" | "paid" | "affiliate";
 
+// Where a file lives, and how a link asks for it. These three live in their own
+// file so the plain checks can import them without a database client.
+export {
+  downloadFileName,
+  publicAssetUrl,
+  publicDownloadUrl,
+} from "@/lib/download";
+
 export type ArtworkImage = {
   id: string;
   slug: string;
@@ -288,19 +296,6 @@ export function coverFor(collection: Collection, images: ArtworkImage[]) {
 
 export function imagesIn(collection: Collection, images: ArtworkImage[]) {
   return images.filter((i) => i.collection_id === collection.id);
-}
-
-/**
- * A file path from the database or a seed. Anything starting with a slash is
- * served by this site from public/; anything else is an object in the
- * Supabase `public` bucket.
- */
-export function publicAssetUrl(path: string | null): string | null {
-  if (!path) return null;
-  if (path.startsWith("/")) return path;
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base) return null;
-  return `${base}/storage/v1/object/public/public/${path.replace(/^\/+/, "")}`;
 }
 
 /** What to tell somebody about the file they are about to take. */

@@ -67,13 +67,14 @@ export function TearOffCard({ plate, href = "/p/january-2027" }: { plate: string
               transition={{ duration: reduce ? 0 : 0.28 }}
               className="mt-4"
             >
-              <Link
+              <a
                 href="/files/january-2027.pdf"
+                download="january-2027.pdf"
                 className="btn btn-red w-full"
                 onClick={() => track({ type: "download", slug: "january-2027", meta: { from: "calendar" } })}
               >
                 Download PDF
-              </Link>
+              </a>
               <p className="type-meta mt-2 text-center">A4 and US Letter in one file.</p>
             </motion.div>
           ) : (
