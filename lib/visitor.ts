@@ -112,3 +112,119 @@ export function deviceRows(events: VisitorEvent[]): VisitorRow[] {
 export function browserRows(events: VisitorEvent[]): VisitorRow[] {
   return tally(events, (event) => event.browser?.trim() || NOT_RECORDED);
 }
+
+/* ── one visit, turned into one row ───────────────────────────────────── */
+
+/** Every column this route may write. Nothing else may appear in a row. */
+export const EVENT_COLUMNS = [
+  "type",
+  "slug",
+  "meta",
+  "path",
+  "referrer_host",
+  "utm_source",
+  "utm_medium",
+  "country",
+  "device",
+  "browser",
+] as const;
+
+export type EventRow = {
+  type: string;
+  slug: string | null;
+  meta: Record<string, unknown> | null;
+  path: string | null;
+  referrer_host: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  country: string | null;
+  device: string | null;
+  browser: string | null;
+};
+
+export const ALLOWED_TYPES = new Set(["page_view", "download", "outbound_click", "signup"]);
+
+function text(value: unknown, limit: number): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, limit) : null;
+}
+
+function header(req: Request, name: string): string | null {
+  const value = req.headers.get(name);
+  return value && value.trim() ? value.trim() : null;
+}
+
+/** The browser's own name for itself, where the device and browser come from. */
+export function userAgentOf(req: Request): string | null {
+  return header(req, "user-agent");
+}
+
+/**
+ * The country is read from the network the visit came in on, before the page
+ * ever loads, and the host hands it to the route in a header. Only the two letter
+ * code is kept. The address behind it is never read and never stored.
+ */
+export function countryOf(req: Request): string | null {
+  const raw =
+    header(req, "x-vercel-ip-country") ??
+    header(req, "cf-ipcountry") ??
+    header(req, "x-country") ??
+    null;
+  const code = raw?.toUpperCase();
+  return code && /^[A-Z0-9]{2}$/.test(code) ? code : null;
+}
+
+/** The body a browser sent, read defensively. A bad type means no row at all. */
+export function eventRow(body: unknown, req: Request): EventRow | null {
+  const { type, slug, meta, path, ref, utmSource, utmMedium } = (body ?? {}) as {
+    type?: unknown;
+    slug?: unknown;
+    meta?: unknown;
+    path?: unknown;
+    ref?: unknown;
+    utmSource?: unknown;
+    utmMedium?: unknown;
+  };
+
+  if (typeof type !== "string" || !ALLOWED_TYPES.has(type)) return null;
+
+  const safeSlug = typeof slug === "string" ? slug.slice(0, 120) : null;
+  const safeMeta =
+    meta && typeof meta === "object" && !Array.isArray(meta)
+      ? (JSON.parse(JSON.stringify(meta).slice(0, 1000)) as Record<string, unknown>)
+      : null;
+  const userAgent = userAgentOf(req);
+
+  return {
+    type,
+    slug: safeSlug,
+    meta: safeMeta,
+    path: text(path, 300),
+    referrer_host: text(ref, 120),
+    utm_source: text(utmSource, 80),
+    utm_medium: text(utmMedium, 80),
+    country: countryOf(req),
+    device: deviceOf(userAgent),
+    browser: browserOf(userAgent),
+  };
+}
+
+function omit<T extends object, K extends keyof T>(row: T, keys: K[]): Omit<T, K> {
+  const copy = { ...row };
+  for (const key of keys) delete copy[key];
+  return copy;
+}
+
+/**
+ * The same visit, said with fewer columns, for the moment after a new column has
+ * been added to the database but the database has not caught up with its own
+ * cache yet. The keys are left out rather than sent as null, because the whole
+ * point is that the database does not know the name.
+ *
+ * A visit that loses its country is still a visit. A visit thrown away is a lie
+ * about how many people came.
+ */
+export function fallbackRows(row: EventRow): Partial<EventRow>[] {
+  const withoutPlace = omit(row, ["country", "device", "browser"]);
+  const bare = omit(withoutPlace, ["path", "referrer_host", "utm_source", "utm_medium"]);
+  return [row, withoutPlace, bare];
+}

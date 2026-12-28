@@ -11,6 +11,7 @@ const stats = await import("../lib/admin-stats.ts");
 const pins = await import("../lib/pin-kit.ts");
 const who = await import("../lib/visitor.ts");
 const studio = await import("../lib/download.ts");
+const record = await import("../lib/visitor.ts");
 
 let passed = 0;
 function check(name, fn) {
@@ -270,6 +271,63 @@ check("the format line never claims a PDF for a picture", () => {
 check("the saved name carries no forbidden character", () => {
   const name = studio.downloadFileName("/files/january-2027.pdf");
   assert.equal(name.includes("\u2013") || name.includes("\u2014"), false);
+});
+
+/* ── One visit, one row ───────────────────────────────────────────────── */
+
+const visit = (headers = {}, body = {}) =>
+  new Request("https://mellowink.vercel.app/api/track", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+
+check("a row carries only columns the table has", () => {
+  const row = record.eventRow(
+    { type: "page_view", slug: "calendar-2027", path: "/p/calendar-2027", utmSource: "pinterest" },
+    visit({ "x-vercel-ip-country": "pk", "user-agent": IPHONE }),
+  );
+  for (const key of Object.keys(row)) {
+    assert.ok(record.EVENT_COLUMNS.includes(key), `the row has a key no column has: ${key}`);
+  }
+  assert.deepEqual(Object.keys(row).sort(), [...record.EVENT_COLUMNS].sort());
+  assert.equal(row.country, "PK");
+  assert.equal(row.device, "Mobile");
+  assert.equal(row.browser, "Safari");
+  assert.equal(row.slug, "calendar-2027");
+});
+
+check("a body with an unknown type writes nothing", () => {
+  assert.equal(record.eventRow({ type: "buy" }, visit()), null);
+  assert.equal(record.eventRow({}, visit()), null);
+  assert.equal(record.eventRow(null, visit()), null);
+});
+
+check("a visit with nothing on it is still a row, and says so with nulls", () => {
+  const row = record.eventRow({ type: "page_view" }, visit());
+  assert.equal(row.country, null);
+  assert.equal(row.device, null);
+  assert.equal(row.browser, null);
+  assert.equal(row.path, null);
+});
+
+check("the step down drops keys instead of sending them as null", () => {
+  const row = record.eventRow(
+    { type: "page_view", slug: "x", path: "/x", utmSource: "share" },
+    visit({ "x-vercel-ip-country": "AF", "user-agent": WINDOWS }),
+  );
+  const [full, withoutPlace, bare] = record.fallbackRows(row);
+  assert.equal(Object.keys(full).length, record.EVENT_COLUMNS.length);
+  assert.equal("country" in withoutPlace, false);
+  assert.equal("browser" in withoutPlace, false);
+  assert.equal(withoutPlace.path, "/x");
+  assert.deepEqual(Object.keys(bare).sort(), ["meta", "slug", "type"]);
+});
+
+check("a country header written in lower case is still read", () => {
+  assert.equal(record.countryOf(visit({ "x-vercel-ip-country": "af" })), "AF");
+  assert.equal(record.countryOf(visit({})), null);
+  assert.equal(record.countryOf(visit({ "x-vercel-ip-country": "Pakistan" })), null);
 });
 
 /* ── The Pin Kit ──────────────────────────────────────────────────────── */

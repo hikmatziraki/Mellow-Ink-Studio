@@ -38,9 +38,15 @@ export function PageView() {
       ref = null;
     }
 
+    // A piece keeps its own name, so a visit to a product page sits next to the
+    // downloads of that piece instead of being filed under "p".
+    const piece = pathname.startsWith("/p/")
+      ? pathname.slice(3)
+      : pathname.replace(/^\//, "") || "home";
+
     track({
       type: "page_view",
-      slug: pathname.replace(/^\//, "") || "home",
+      slug: piece,
       path: pathname,
       ref,
       utmSource: params.get("utm_source"),

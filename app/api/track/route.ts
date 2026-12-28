@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { supabasePublic } from "@/lib/supabase-server";
-import { browserOf, countryName, deviceOf } from "@/lib/visitor";
-
-const ALLOWED = new Set(["page_view", "download", "outbound_click", "signup"]);
+import {
+  browserOf,
+  countryName,
+  countryOf,
+  deviceOf,
+  eventRow,
+  fallbackRows,
+  userAgentOf,
+} from "@/lib/visitor";
 
 const hits = new Map<string, { count: number; reset: number }>();
 const WINDOW_MS = 60 * 1000;
@@ -17,31 +23,6 @@ function rateLimited(ip: string) {
   }
   entry.count += 1;
   return entry.count > MAX_PER_WINDOW;
-}
-
-function text(value: unknown, limit: number): string | null {
-  return typeof value === "string" && value.trim() ? value.trim().slice(0, limit) : null;
-}
-
-function header(req: Request, name: string): string | null {
-  const value = req.headers.get(name);
-  return value && value.trim() ? value.trim() : null;
-}
-
-/**
- * The country is read from the network the visit came in on, before the page
- * ever loads, and the host hands it to this route in a header. Only the two
- * letter code is kept. The address behind it is never read and never stored,
- * which is why the panel can say where a reader is without knowing who they are.
- */
-function countryOf(req: Request): string | null {
-  const raw =
-    header(req, "x-vercel-ip-country") ??
-    header(req, "cf-ipcountry") ??
-    header(req, "x-country") ??
-    null;
-  const code = raw?.toUpperCase();
-  return code && /^[A-Z0-9]{2}$/.test(code) ? code : null;
 }
 
 export async function POST(req: Request) {
@@ -59,48 +40,21 @@ export async function POST(req: Request) {
     return new NextResponse(null, { status: 204 });
   }
 
-  const { type, slug, meta, path, ref, utmSource, utmMedium } = (body ?? {}) as {
-    type?: unknown;
-    slug?: unknown;
-    meta?: unknown;
-    path?: unknown;
-    ref?: unknown;
-    utmSource?: unknown;
-    utmMedium?: unknown;
-  };
-
-  if (typeof type !== "string" || !ALLOWED.has(type)) {
-    return new NextResponse(null, { status: 204 });
-  }
-
-  const safeSlug = typeof slug === "string" ? slug.slice(0, 120) : null;
-  const safeMeta =
-    meta && typeof meta === "object" && !Array.isArray(meta)
-      ? JSON.parse(JSON.stringify(meta).slice(0, 1000))
-      : null;
+  const row = eventRow(body, req);
+  if (!row) return new NextResponse(null, { status: 204 });
 
   // The anon key is enough: RLS allows inserts here and nothing else.
   const sb = supabasePublic();
-  if (sb) {
-    // Where the visit came from, who it says it is, and where it is. Every value
-    // is read from the request itself, so a browser cannot write in a country it
-    // is not in. Anything the request did not carry stays empty, and the panel
-    // says Not recorded rather than filling the gap.
-    const userAgent = header(req, "user-agent");
-    const { error } = await sb.from("events").insert({
-      type,
-      slug: safeSlug,
-      meta: safeMeta,
-      path: text(path, 300),
-      referrer_host: text(ref, 120),
-      utm_source: text(utmSource, 80),
-      utm_medium: text(utmMedium, 80),
-      country: countryOf(req),
-      countryName: countryName(countryOf(req)),
-      device: deviceOf(userAgent),
-      browser: browserOf(userAgent),
-    });
-    if (error) console.error("[track]", error.message);
+  if (!sb) return new NextResponse(null, { status: 204 });
+
+  // Where the visit came from, where it is, and what it is. Every value is read
+  // from the request itself, so a browser cannot write in a country it is not in.
+  // The write steps down rather than giving up, because a visit counted with one
+  // field missing is worth more than a visit lost.
+  for (const attempt of fallbackRows(row)) {
+    const { error } = await sb.from("events").insert(attempt);
+    if (!error) return new NextResponse(null, { status: 204 });
+    console.error("[track]", error.code ?? "", error.message);
   }
 
   return new NextResponse(null, { status: 204 });
@@ -114,7 +68,7 @@ export async function POST(req: Request) {
  * and the panel will say the same thing rather than guess.
  */
 export async function GET(req: Request) {
-  const userAgent = header(req, "user-agent");
+  const userAgent = userAgentOf(req);
   return NextResponse.json(
     {
       country: countryOf(req),

@@ -88,7 +88,7 @@ export default async function AdminPage() {
   }
 
   const sb = await supabaseAuth();
-  const [{ data: images }, { data: picks }, { data: events }] = await Promise.all([
+  const [{ data: images }, { data: picks }, eventResult] = await Promise.all([
     sb!.from("images").select("*").order("position", { ascending: true }),
     sb!.from("picks").select("*").order("sort_order", { ascending: true }),
     sb!
@@ -97,6 +97,9 @@ export default async function AdminPage() {
       .order("created_at", { ascending: false })
       .limit(5000),
   ]);
+
+  const events = eventResult.data;
+  const eventsError = eventResult.error?.message ?? null;
 
   const rows = (events ?? []) as {
     type: string;
@@ -144,6 +147,15 @@ export default async function AdminPage() {
       </div>
 
       <AdminNav active="/admin" />
+
+      {eventsError && (
+        <div className="mt-5">
+          <Notice>
+            The visits table refused to answer, so the numbers below are empty rather than zero.
+            Nothing was invented to fill the gap. What the database said: <code>{eventsError}</code>
+          </Notice>
+        </div>
+      )}
 
       {/* ── the numbers, in Kabul time ────────────────────────────────── */}
       <section className="mt-7">
