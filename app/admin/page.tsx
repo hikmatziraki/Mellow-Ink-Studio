@@ -238,7 +238,8 @@ export default async function AdminPage() {
             <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
               Read from the network the visit came in on, before the page loads. Only the two letter
               country code is kept. The address itself is never stored, so the panel can say where a
-              reader is without keeping anything that points at who they are.
+              reader is without keeping anything that points at who they are. A visit through a VPN
+              shows the country of that network, not the country the reader is sitting in.
             </p>
             <ShareList
               rows={countries.slice(0, 8)}
