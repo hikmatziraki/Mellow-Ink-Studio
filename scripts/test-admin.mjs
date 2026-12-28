@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 
 const stats = await import("../lib/admin-stats.ts");
 const pins = await import("../lib/pin-kit.ts");
+const who = await import("../lib/visitor.ts");
 
 let passed = 0;
 function check(name, fn) {
@@ -125,6 +126,100 @@ check("sources are counted from page views only, busiest first", () => {
 check("a tag is added without breaking the address", () => {
   const tagged = stats.taggedUrl("https://mellowink.vercel.app/p/the-week", "share", "link");
   assert.equal(tagged, "https://mellowink.vercel.app/p/the-week?utm_source=share&utm_medium=link");
+});
+
+/* ── Who was reading ──────────────────────────────────────────────────── */
+
+const IPHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
+const ANDROID_PHONE =
+  "Mozilla/5.0 (Linux; Android 14; SM A155F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+const ANDROID_TABLET =
+  "Mozilla/5.0 (Linux; Android 13; SM X700) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/24.0 Chrome/117.0.0.0 Safari/537.36";
+const WINDOWS =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0";
+const MAC =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15";
+
+check("an iPhone is a phone, and it says Safari", () => {
+  assert.equal(who.deviceOf(IPHONE), "Mobile");
+  assert.equal(who.browserOf(IPHONE), "Safari");
+});
+
+check("an Android phone is a phone, and it says Chrome", () => {
+  assert.equal(who.deviceOf(ANDROID_PHONE), "Mobile");
+  assert.equal(who.browserOf(ANDROID_PHONE), "Chrome");
+});
+
+check("an Android tablet is a tablet, not a phone", () => {
+  assert.equal(who.deviceOf(ANDROID_TABLET), "Tablet");
+  assert.equal(who.browserOf(ANDROID_TABLET), "Samsung Internet");
+});
+
+check("Edge is not mistaken for Chrome, and a computer is a computer", () => {
+  assert.equal(who.deviceOf(WINDOWS), "Desktop");
+  assert.equal(who.browserOf(WINDOWS), "Edge");
+  assert.equal(who.browserOf(MAC), "Safari");
+});
+
+check("a visit that reports nothing is Not recorded, never a guess", () => {
+  assert.equal(who.deviceOf(""), null);
+  assert.equal(who.browserOf(null), null);
+  assert.equal(who.deviceOf(undefined), null);
+  assert.equal(who.countryLabel(null), who.NOT_RECORDED);
+  assert.equal(who.countryLabel(""), who.NOT_RECORDED);
+  assert.equal(who.countryLabel("ZZ"), who.NOT_RECORDED);
+});
+
+check("a country code becomes its name", () => {
+  assert.equal(who.countryName("PK"), "Pakistan");
+  assert.equal(who.countryName("us"), "United States");
+  assert.equal(who.countryName("af"), "Afghanistan");
+});
+
+check("the country rows add up to the views counted, gap included", () => {
+  const events = [
+    { type: "page_view", country: "PK" },
+    { type: "page_view", country: "PK" },
+    { type: "page_view", country: null },
+    { type: "download", country: "PK" },
+  ];
+  const rows = who.countryRows(events);
+  assert.deepEqual(rows, [
+    { label: "Pakistan", visits: 2 },
+    { label: who.NOT_RECORDED, visits: 1 },
+  ]);
+  assert.equal(
+    rows.reduce((sum, row) => sum + row.visits, 0),
+    3,
+  );
+});
+
+check("device and browser rows name the gap too", () => {
+  const events = [
+    { type: "page_view", device: "Mobile", browser: "Safari" },
+    { type: "page_view", device: null, browser: null },
+  ];
+  assert.deepEqual(who.deviceRows(events), [
+    { label: "Mobile", visits: 1 },
+    { label: who.NOT_RECORDED, visits: 1 },
+  ]);
+  assert.deepEqual(who.browserRows(events), [
+    { label: who.NOT_RECORDED, visits: 1 },
+    { label: "Safari", visits: 1 },
+  ]);
+});
+
+check("no label the panel prints carries a forbidden character", () => {
+  for (const text of [
+    who.countryLabel("PK"),
+    who.countryLabel(null),
+    who.deviceOf(WINDOWS),
+    who.browserOf(ANDROID_TABLET),
+    who.browserOf("curl/8.5.0"),
+  ]) {
+    assert.equal(DASHES.test(text), false, text);
+  }
 });
 
 /* ── The Pin Kit ──────────────────────────────────────────────────────── */

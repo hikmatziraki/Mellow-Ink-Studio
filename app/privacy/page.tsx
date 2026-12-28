@@ -29,8 +29,14 @@ export default function PrivacyPage() {
             </li>
             <li className="list-disc">
               <strong className="font-medium text-ink">Anonymous events</strong>: which page
-              opened, which file was downloaded, which link was clicked. No raw IP addresses, no
-              cookies for advertising.
+              opened, which file was downloaded, which link was clicked, which site or tag sent
+              you, the country your network is in, and whether you read it on a phone, a tablet or
+              a computer.
+            </li>
+            <li className="list-disc">
+              <strong className="font-medium text-ink">No raw IP address</strong> and no cookies
+              for advertising. The country is the two letter code the network reports; the address
+              behind it is never read and never written down.
             </li>
             <li className="list-disc">
               <strong className="font-medium text-ink">Nothing else.</strong> No ad pixels, no
@@ -42,10 +48,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="type-h3">How visitors are counted</h2>
           <p className="type-body mt-1">
-            A visitor is counted with a short hash made from a few request details and a salt that
-            is thrown away and replaced every day. It cannot be reversed into an address, and
-            yesterday&apos;s hash does not match today&apos;s, so nobody can be followed across
-            days.
+            A page counts once when it opens. If the same page is asked for twice within three
+            seconds the second one is ignored, so a page that reloads itself does not inflate the
+            number. Nothing follows you from one site to another, and no profile is built from a
+            visit: the panel says how many, from where, on what, and nothing about who.
           </p>
         </section>
 

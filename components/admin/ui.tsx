@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { VisitorRow } from "@/lib/visitor";
 
 /**
  * The panel's small building blocks. One place, so every page in the panel
@@ -291,5 +292,45 @@ export function ItemList<T extends { id: string; is_published: boolean }>({
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * One shape for every list of visits: a name, a count, a share, a bar.
+ * Sources, countries, devices and browsers all use it, so the panel reads the
+ * same way whichever question you are asking it.
+ */
+export function ShareList({
+  rows,
+  total,
+  empty,
+}: {
+  rows: VisitorRow[];
+  total: number;
+  empty: string;
+}) {
+  if (rows.length === 0) return <p className="mt-2 text-[12.5px] text-ink/60">{empty}</p>;
+  return (
+    <table className="mt-2 w-full text-left text-[12.5px]">
+      <tbody>
+        {rows.map((row) => {
+          const share = total ? Math.round((row.visits / total) * 100) : 0;
+          return (
+            <tr key={row.label} className="border-b border-ink/6">
+              <td className="py-1.5">{row.label}</td>
+              <td className="py-1.5 tabular-nums">{row.visits}</td>
+              <td className="py-1.5 text-ink/60 tabular-nums">{share}%</td>
+              <td className="w-1/3 py-1.5">
+                <span
+                  aria-hidden
+                  className="block h-1.5 rounded-sm bg-ink/20"
+                  style={{ width: `${Math.max(4, share)}%` }}
+                />
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

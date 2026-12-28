@@ -102,7 +102,7 @@ browser directives such as `width=device-width` are exempt, because the brief ex
 | --- | --- | --- |
 | Pages and files | `/admin` | Fold a page open, then send the file straight from the phone. The browser asks for a signed upload ticket, puts the file into the `public` bucket itself, and only the object path is saved. Nothing bigger than 25 MB, and storage row level security still decides who may write. |
 | Pin Kit | `/admin/pins/<slug>` | Title, description, alt text, hashtags, destination link and image link for one piece, each with a copy button. The copy is built from the studio's own words, and every forbidden character is turned into a space before it is shown. |
-| Numbers | `/admin` | Views, downloads, outbound clicks and signups, bucketed by Asia/Kabul, so a download at 23:30 belongs to that day. Fourteen days of bars, seven days in a table, busiest pages below. |
+| Numbers | `/admin` | Views, downloads, outbound clicks and signups, bucketed by Asia/Kabul, so a download at 23:30 belongs to that day. Fourteen days of bars, seven days in a table, then three lists that answer where a visit came from, which country the network was in, and what it was read on, plus one line per visit. A field that never arrived says Not recorded instead of being guessed. |
 | Subscribers | `/admin/subscribers` | The list, a delete button for anyone who asks to leave, and a CSV download. |
 | Password | `/admin/password` | Change the password from the panel. The current one is asked for first, so a borrowed phone cannot lock the owner out. |
 | Backup | `/admin/export/backup` | One JSON file: images, collections, picks, subscribers, settings, redirects and the last 20000 events. It asks the database with the signed in session, so row level security is the second lock. |
@@ -167,7 +167,12 @@ All of them are documented in `.env.example`. The important rule:
   and database constraints (`check` on email shape, event type allow-list, length caps).
 - **Spam limits:** per-IP throttling in the API routes, plus a unique index on `subscribers.email`
   and a DB trigger that rejects more than 20 signups per hour from the same address prefix.
-- Admin file uploads are capped at 15 MB and filenames are sanitised before hitting Storage.
+- Admin file uploads are capped at 25 MB and filenames are sanitised before hitting Storage.
+- **No visitor address is stored.** The country in the panel is the two letter code the hosting
+  network reports for the request (`x-vercel-ip-country`), read in `/api/track`; the device and
+  browser are read from the request's own user agent. Both are decided on the server, so a
+  browser cannot write in a country it is not in, and nothing that carries a person's identity
+  is written to the database.
 
 ---
 

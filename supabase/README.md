@@ -9,8 +9,13 @@ everywhere; anon can only read published rows.
 | --- | --- | --- |
 | `images` | one row per printable: title, description, `study` (which drawing), `preview_path`, `download_path`, `position`, `is_published` | `/admin` |
 | `picks` | things the studio actually uses, with an outbound link and an `is_amazon` flag | `/admin` |
-| `events` | downloads, outbound clicks, page views, signups | `/api/track` |
+| `events` | downloads, outbound clicks, page views, signups, plus where each one came from (`path`, `referrer_host`, `utm_source`, `utm_medium`), the country code the network reported, and the device and browser the request declared | `/api/track` |
 | `subscribers` | emails from the one-a-month slip, with a consent flag | `/api/subscribe` |
+
+Columns added for the panel after the first build: `path`, `referrer_host`,
+`utm_source`, `utm_medium`, `utm_campaign`, `country`, `device`, `browser`. Every one of
+them may be null, and the panel prints `Not recorded` when it is, rather than filling the
+gap with a guess.
 
 `collections`, `freebies`, `products` and `redirects` still exist from the first
 build. The site no longer reads `freebies` or `products` — everything is free

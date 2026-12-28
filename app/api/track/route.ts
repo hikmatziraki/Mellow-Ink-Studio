@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabasePublic } from "@/lib/supabase-server";
+import { browserOf, deviceOf } from "@/lib/visitor";
 
 const ALLOWED = new Set(["page_view", "download", "outbound_click", "signup"]);
 
@@ -20,6 +21,27 @@ function rateLimited(ip: string) {
 
 function text(value: unknown, limit: number): string | null {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, limit) : null;
+}
+
+function header(req: Request, name: string): string | null {
+  const value = req.headers.get(name);
+  return value && value.trim() ? value.trim() : null;
+}
+
+/**
+ * The country is read from the network the visit came in on, before the page
+ * ever loads, and the host hands it to this route in a header. Only the two
+ * letter code is kept. The address behind it is never read and never stored,
+ * which is why the panel can say where a reader is without knowing who they are.
+ */
+function countryOf(req: Request): string | null {
+  const raw =
+    header(req, "x-vercel-ip-country") ??
+    header(req, "cf-ipcountry") ??
+    header(req, "x-country") ??
+    null;
+  const code = raw?.toUpperCase();
+  return code && /^[A-Z0-9]{2}$/.test(code) ? code : null;
 }
 
 export async function POST(req: Request) {
@@ -60,8 +82,11 @@ export async function POST(req: Request) {
   // The anon key is enough: RLS allows inserts here and nothing else.
   const sb = supabasePublic();
   if (sb) {
-    // The source columns are what the panel reads. A visit that arrived on a
-    // shared link lands here with the host it came from, or the tag on the link.
+    // Where the visit came from, who it says it is, and where it is. Every value
+    // is read from the request itself, so a browser cannot write in a country it
+    // is not in. Anything the request did not carry stays empty, and the panel
+    // says Not recorded rather than filling the gap.
+    const userAgent = header(req, "user-agent");
     const { error } = await sb.from("events").insert({
       type,
       slug: safeSlug,
@@ -70,6 +95,9 @@ export async function POST(req: Request) {
       referrer_host: text(ref, 120),
       utm_source: text(utmSource, 80),
       utm_medium: text(utmMedium, 80),
+      country: countryOf(req),
+      device: deviceOf(userAgent),
+      browser: browserOf(userAgent),
     });
     if (error) console.error("[track]", error.message);
   }

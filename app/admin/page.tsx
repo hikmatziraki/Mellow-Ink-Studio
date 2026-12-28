@@ -13,6 +13,7 @@ import {
   Notice,
   Panel,
   Select,
+  ShareList,
   Shell,
   Stat,
 } from "@/components/admin/ui";
@@ -22,9 +23,18 @@ import {
   kabulMoment,
   pageRows,
   peak,
+  sourceLabel,
   sourceRows,
   totals,
 } from "@/lib/admin-stats";
+import {
+  NOT_RECORDED,
+  browserRows,
+  countryRows,
+  countryLabel,
+  deviceRows,
+  type VisitorRow,
+} from "@/lib/visitor";
 import {
   signOut,
   saveImage,
@@ -83,7 +93,7 @@ export default async function AdminPage() {
     sb!.from("picks").select("*").order("sort_order", { ascending: true }),
     sb!
       .from("events")
-      .select("type,slug,created_at,referrer_host,utm_source")
+      .select("type,slug,path,created_at,referrer_host,utm_source,country,device,browser")
       .order("created_at", { ascending: false })
       .limit(5000),
   ]);
@@ -91,9 +101,13 @@ export default async function AdminPage() {
   const rows = (events ?? []) as {
     type: string;
     slug: string | null;
+    path: string | null;
     created_at: string;
     referrer_host: string | null;
     utm_source: string | null;
+    country: string | null;
+    device: string | null;
+    browser: string | null;
   }[];
   const now = new Date();
   const today = kabulDay(now);
@@ -103,7 +117,12 @@ export default async function AdminPage() {
   const todayBucket = last14.find((day) => day.key === today);
   const top = pageRows(rows).slice(0, 8);
   const sources = sourceRows(rows).slice(0, 8);
-  const sourcesTotal = sources.reduce((sum, row) => sum + row.visits, 0);
+  const countries = countryRows(rows);
+  const devices = deviceRows(rows);
+  const browsers = browserRows(rows);
+  // Every visit as it was written down, the newest first. Old rows say Not
+  // recorded because those fields were not being kept when they arrived.
+  const visits = rows.filter((row) => row.type === "page_view").slice(0, 12);
   // A page view is recorded by path, a download by piece. Only a piece has a Pin Kit.
   const pieceSlugs = new Set(((images ?? []) as ArtworkImage[]).map((item) => item.slug));
   const ceiling = peak(last14);
@@ -137,6 +156,11 @@ export default async function AdminPage() {
             {lastEvent ? `, last event ${kabulMoment(lastEvent)}` : ""}
           </p>
         </div>
+        <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
+          Everything on this page is counted from the visits themselves. No number is filled in to
+          make the studio look busier, and no source is guessed: a visit with no trail is called
+          Direct, and a visit from before a field was being kept says Not recorded.
+        </p>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="Page views" value={sum.views} />
@@ -203,30 +227,88 @@ export default async function AdminPage() {
             which site sent the reader, otherwise it is Direct. An app that hides where a link came
             from, WhatsApp among them, also lands in Direct.
           </p>
-          {sources.length === 0 ? (
+          <ShareList rows={sources} total={sum.views} empty="No visits recorded yet." />
+        </div>
+
+        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div>
+            <h3 className="font-heading text-[11px] tracking-[0.18em] text-ink/70">
+              Which country they are in
+            </h3>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
+              Read from the network the visit came in on, before the page loads. Only the two letter
+              country code is kept. The address itself is never stored, so the panel can say where a
+              reader is without keeping anything that points at who they are.
+            </p>
+            <ShareList
+              rows={countries.slice(0, 8)}
+              total={sum.views}
+              empty="No visits recorded yet."
+            />
+          </div>
+
+          <div>
+            <h3 className="font-heading text-[11px] tracking-[0.18em] text-ink/70">
+              What they read it on
+            </h3>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
+              The kind of screen, and the program that opened the page, both read from the
+              browser&apos;s own name for itself.
+            </p>
+            <ShareList
+              rows={devices.slice(0, 6)}
+              total={sum.views}
+              empty="No visits recorded yet."
+            />
+            <h4 className="mt-3 font-heading text-[10.5px] tracking-[0.16em] text-ink/60">
+              Browser
+            </h4>
+            <ShareList
+              rows={browsers.slice(0, 6)}
+              total={sum.views}
+              empty="No visits recorded yet."
+            />
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <h3 className="font-heading text-[11px] tracking-[0.18em] text-ink/70">
+            The last visits, one line each
+          </h3>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink/60">
+            Each visit exactly as it was written down: when in Kabul time, which page, what sent it,
+            which country the network was in, and what it was read on. A visit from before a field
+            was being kept says Not recorded. Nothing here is filled in afterwards.
+          </p>
+          {visits.length === 0 ? (
             <p className="mt-2 text-[12.5px] text-ink/60">No visits recorded yet.</p>
           ) : (
-            <table className="mt-2 w-full text-left text-[12.5px]">
-              <tbody>
-                {sources.map((row) => {
-                  const share = sourcesTotal ? Math.round((row.visits / sourcesTotal) * 100) : 0;
-                  return (
-                    <tr key={row.label} className="border-b border-ink/6">
-                      <td className="py-1.5">{row.label}</td>
-                      <td className="py-1.5 tabular-nums">{row.visits}</td>
-                      <td className="py-1.5 text-ink/60 tabular-nums">{share}%</td>
-                      <td className="w-1/3 py-1.5">
-                        <span
-                          aria-hidden
-                          className="block h-1.5 rounded-sm bg-ink/20"
-                          style={{ width: `${Math.max(4, share)}%` }}
-                        />
-                      </td>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full text-left text-[12px]">
+                <thead>
+                  <tr className="border-b border-ink/12 text-ink/70">
+                    <th className="py-1.5 font-normal">When</th>
+                    <th className="py-1.5 font-normal">Page</th>
+                    <th className="py-1.5 font-normal">Came from</th>
+                    <th className="py-1.5 font-normal">Country</th>
+                    <th className="py-1.5 font-normal">Device</th>
+                    <th className="py-1.5 font-normal">Browser</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visits.map((visit, index) => (
+                    <tr key={`${visit.created_at}-${index}`} className="border-b border-ink/6">
+                      <td className="py-1.5 whitespace-nowrap">{kabulMoment(visit.created_at)}</td>
+                      <td className="py-1.5">{visit.path || visit.slug || "/"}</td>
+                      <td className="py-1.5">{sourceLabel(visit)}</td>
+                      <td className="py-1.5">{countryLabel(visit.country)}</td>
+                      <td className="py-1.5">{visit.device?.trim() || NOT_RECORDED}</td>
+                      <td className="py-1.5">{visit.browser?.trim() || NOT_RECORDED}</td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 
