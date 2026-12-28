@@ -76,46 +76,49 @@ export default async function PiecePage({ params }: Params) {
   const siblings = all.filter((i) => i.id !== image.id).slice(0, 3);
 
   return (
-    <div className="wrap py-8 sm:py-12">
-      <nav aria-label="Breadcrumb" className="type-label flex items-center gap-2">
+    <div className="wrap py-6 sm:py-10">
+      <nav aria-label="Breadcrumb" className="type-label flex flex-wrap items-center gap-2">
+        <Link href="/freebies" className="rounded-full px-2 py-1 transition-colors hover:bg-cream hover:text-ink">
+          Free pages
+        </Link>
         {set && (
           <>
-            <Link href={`/c/${set.slug}`} className="transition-colors hover:text-ink">
-              {set.title}
-            </Link>
-            <span aria-hidden className="text-ink/40">
+            <span aria-hidden className="text-ink/30">
               /
             </span>
+            <Link
+              href={`/c/${set.slug}`}
+              className="rounded-full px-2 py-1 transition-colors hover:bg-cream hover:text-ink"
+            >
+              {set.title}
+            </Link>
           </>
         )}
-        <Link href="/freebies" className="transition-colors hover:text-ink">
-          Free page
-        </Link>
       </nav>
 
-      <div className="mt-7 grid gap-8 sm:grid-cols-[1.05fr_0.95fr] sm:gap-14">
-        <div className="rounded-[2px] bg-cream p-6 sm:p-8">
+      {/* the piece: a plate on its mount, and everything you can do with it */}
+      <div className="panel mt-5 grid gap-6 px-4 py-5 sm:gap-10 sm:px-7 sm:py-7 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
+        <div className="rounded-[var(--radius-tile)] bg-card p-4 shadow-[var(--shadow-panel)] sm:p-6">
           <ArtPlate image={image} ratio="4/5" priority />
         </div>
 
-        <div className="sm:pt-4">
+        <div className="lg:py-2 lg:pr-2">
           <p className="type-label">{TYPE_LINE[image.study]}</p>
-          <h1 className="type-h1 mt-2">{image.title}</h1>
-          <p className="type-body mt-4 max-w-[26rem]">{image.description}</p>
+          <h1 className="type-h1 mt-3">{image.title}</h1>
+          <p className="type-body mt-4 max-w-[28rem]">{image.description}</p>
 
-          <p className="type-label type-label-red mt-6">Free</p>
-          <span aria-hidden className="mt-1.5 block h-[1.5px] w-[3.5rem] bg-rose" />
+          <p className="type-label type-label-red mt-7">Free</p>
 
           {/* No new tab and no viewer: the server sends the file as an
               attachment, and the link asks for a save as well, so one tap is the
               whole job on a phone. */}
-          <div className="mt-6">
+          <div className="mt-4">
             {file ? (
               <TrackedLink
                 href={file}
                 slug={image.slug}
                 event="download"
-                className="btn btn-red"
+                className="btn btn-red w-full sm:w-auto sm:px-8"
                 download={downloadFileName(image.download_path) ?? true}
               >
                 Download {fileKind(image.download_path)}
@@ -127,16 +130,16 @@ export default async function PiecePage({ params }: Params) {
 
           <ShareRow url={pageUrl} title={`${image.title} · MellowInk Studio`} />
 
-          <dl className="mt-10 border-t border-ink/10">
+          <dl className="mt-8 flex flex-wrap gap-2">
             {facts(image).map(([label, value]) => (
-              <div key={label} className="flex items-baseline justify-between gap-6 border-b border-ink/10 py-3">
-                <dt className="type-label">{label}</dt>
-                <dd className="text-[0.95rem] text-ink">{value}</dd>
+              <div key={label} className="chip">
+                <dt className="text-ink/50">{label}</dt>
+                <dd className="text-ink">{value}</dd>
               </div>
             ))}
           </dl>
 
-          <p className="type-meta mt-4">
+          <p className="type-meta mt-5">
             {image.study === "wallpaper"
               ? "Save it to your photos, then set it as your wallpaper."
               : "Print at 100%, at home or at a print shop."}
@@ -145,18 +148,29 @@ export default async function PiecePage({ params }: Params) {
       </div>
 
       {siblings.length > 0 && (
-        <section className="mt-16 border-t border-ink/10 pt-8">
-          <h2 className="type-h2">More free pages</h2>
-          <ul className="mt-6 grid grid-cols-3 gap-4 sm:gap-6">
-            {siblings.map((item) => (
-              <li key={item.id}>
-                <Link href={`/p/${item.slug}`} className="group block">
-                  <ArtPlate image={item} ratio="4/5" className="transition-opacity group-hover:opacity-90" />
-                  <p className="type-h3 mt-3">{item.title}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section className="mt-10">
+          <div className="section-head px-1">
+            <h2 className="type-h2">More free pages</h2>
+            <Link href="/freebies" className="type-label type-label-red">
+              All seven
+            </Link>
+          </div>
+          <div className="panel mt-5 px-4 py-5 sm:px-7 sm:py-6">
+            <ul className="grid grid-cols-3 gap-3 sm:gap-6">
+              {siblings.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/p/${item.slug}`} className="group block">
+                    <ArtPlate
+                      image={item}
+                      ratio="4/5"
+                      className="transition-transform duration-300 group-hover:-translate-y-0.5"
+                    />
+                    <p className="type-h3 mt-3 text-[0.95rem] sm:text-[1.05rem]">{item.title}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
     </div>

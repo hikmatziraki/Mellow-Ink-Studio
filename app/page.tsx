@@ -22,36 +22,38 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* what this is, and the one thing to click */}
-      <section className="wrap grid gap-12 pt-10 pb-14 sm:grid-cols-[1.04fr_0.96fr] sm:items-start sm:gap-16 sm:pt-16 sm:pb-20">
-        <div>
-          <p className="type-label">A small illustration studio</p>
+      {/* the band: what this is, the one thing to click, and the card itself */}
+      <section className="wrap pt-4 sm:pt-7">
+        <div className="band grid items-center gap-10 px-6 py-11 sm:grid-cols-[1.02fr_0.98fr] sm:gap-14 sm:px-12 sm:py-16">
+          <div className="text-center sm:text-left">
+            <p className="type-label">A small illustration studio</p>
 
-          <h1 className="type-display mt-4">
-            Free printables,
-            <br />
-            drawn by hand.
-          </h1>
+            <h1 className="type-display mt-5">
+              Free printables,
+              <br />
+              drawn by hand.
+            </h1>
 
-          <p className="type-body mt-6 max-w-[26rem]">
-            Calendars, trackers, planners, prints and wallpapers. One ink line, free to print at
-            home.
-          </p>
+            <p className="type-body mx-auto mt-6 max-w-[27rem] sm:mx-0">
+              Calendars, trackers, planners, prints and wallpapers. One ink line, free to print at
+              home.
+            </p>
 
-          <Link href="/freebies" className="btn btn-red mt-8">
-            Get a free page
-          </Link>
-        </div>
+            <Link href="/freebies" className="btn btn-red mt-8">
+              Get a free page
+            </Link>
+          </div>
 
-        <div className="flex justify-center sm:justify-end">
-          <TearOffCard plate={plate} />
+          <div className="flex justify-center sm:justify-end">
+            <TearOffCard plate={plate} />
+          </div>
         </div>
       </section>
 
-      {/* the two sets, so the whole studio fits on one screen */}
+      {/* the sets, so the whole studio fits on one screen */}
       {collections.length > 0 && (
-        <section className="wrap">
-          <div className="flex items-baseline justify-between gap-4">
+        <section className="wrap mt-14">
+          <div className="section-head">
             <h2 className="type-h2">Collections</h2>
             <Link href="/collections" className="type-label type-label-red">
               Both sets
@@ -76,38 +78,44 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* three pages, and nothing else to decide */}
+      {/* three pages in one soft panel, and nothing else to decide */}
       {three.length > 0 && (
         <section className="wrap mt-14">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="section-head">
             <h2 className="type-h2">Free pages</h2>
             <Link href="/freebies" className="type-label type-label-red">
               All seven
             </Link>
           </div>
 
-          <ul className="mt-6 grid grid-cols-3 gap-4 sm:gap-6">
-            {three.map((item) => (
-              <li key={item.id}>
-                <Link href={`/p/${item.slug}`} className="group block">
-                  <ArtPlate image={item} ratio="4/5" className="transition-opacity group-hover:opacity-90" />
-                  <div className="mt-3 flex items-baseline justify-between gap-3">
-                    <p className="type-h3">{item.title}</p>
-                    <p className="type-label type-label-red">Free</p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="panel mt-6 px-4 py-5 sm:px-7 sm:py-7">
+            <ul className="grid grid-cols-3 gap-3 sm:gap-6">
+              {three.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/p/${item.slug}`} className="group block">
+                    <ArtPlate
+                      image={item}
+                      ratio="4/5"
+                      className="transition-transform duration-300 group-hover:-translate-y-0.5"
+                    />
+                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                      <p className="type-h3 text-[0.95rem] sm:text-[1.05rem]">{item.title}</p>
+                      <p className="type-label type-label-red">Free</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
       {/* who draws this, and one page a month */}
-      <section className="mt-14 bg-cream">
-        <div className="wrap flex flex-col gap-8 py-12 sm:flex-row sm:items-end sm:justify-between sm:gap-14 sm:py-14">
+      <section className="wrap mt-14">
+        <div className="band flex flex-col gap-8 px-6 py-10 sm:flex-row sm:items-end sm:justify-between sm:gap-14 sm:px-12 sm:py-14">
           <div>
             <h2 className="type-h2">One person, one ink line.</h2>
-            <p className="type-body mt-2 max-w-[24rem] text-ink">
+            <p className="type-body mt-3 max-w-[24rem] text-ink">
               Everything here is free. No shop, no checkout.
             </p>
           </div>

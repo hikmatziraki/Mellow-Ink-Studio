@@ -25,13 +25,13 @@ export function TearOffCard({ plate, href = "/p/january-2027" }: { plate: string
   }
 
   return (
-    <div className="relative w-full max-w-[24.5rem]">
+    <div className="relative w-full max-w-[23.5rem]">
       <div
         aria-hidden
-        className="absolute inset-x-3 top-6 bottom-0 -z-10 rounded-[2px] bg-ink/[0.07] blur-xl"
+        className="absolute inset-x-4 top-7 bottom-0 -z-10 rounded-[28px] bg-ink/[0.09] blur-2xl"
       />
 
-      <div className="relative rounded-[2px] border border-neutral bg-card px-5 pt-5 pb-4 shadow-[0_2px_0_rgba(48,37,35,0.03)]">
+      <div className="relative rounded-[var(--radius-panel)] bg-card px-5 pt-5 pb-4 shadow-[var(--shadow-panel)] ring-1 ring-[color:var(--line-soft)]">
         <div className="flex items-baseline justify-between">
           <p className="type-label">January 2027</p>
           <p className="type-label type-label-red">Free</p>
@@ -51,7 +51,7 @@ export function TearOffCard({ plate, href = "/p/january-2027" }: { plate: string
             alt="The January 2027 calendar sheet"
             width={1000}
             height={1414}
-            className="w-full rounded-[1px] border border-neutral"
+            className="w-full rounded-[14px] ring-1 ring-[color:var(--line-soft)]"
             loading="eager"
             decoding="async"
           />

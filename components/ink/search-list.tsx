@@ -35,7 +35,7 @@ export function SearchList({ images }: { images: ArtworkImage[] }) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Calendar, tracker, wallpaper"
         autoComplete="off"
-        className="min-h-12 w-full border-0 border-b border-rose bg-transparent px-0 font-heading text-[1.35rem] text-ink placeholder:text-muted focus:border-red focus:outline-none"
+        className="min-h-12 w-full rounded-full border border-[color:var(--line)] bg-card px-5 font-heading text-[1.15rem] text-ink placeholder:text-muted focus:border-red focus:outline-none"
       />
 
       <p className="type-meta mt-3" role="status">

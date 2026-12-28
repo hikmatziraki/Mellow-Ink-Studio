@@ -67,7 +67,7 @@ export function ShareRow({ url, title }: { url: string; title: string }) {
         <button
           type="button"
           onClick={copy}
-          className="min-h-11 rounded-[3px] border border-ink/25 px-4 font-heading text-[11.5px] tracking-[0.04em] transition-colors hover:border-ink/50"
+          className="min-h-11 rounded-full border border-[color:var(--line)] bg-card px-5 font-heading text-[12.5px] tracking-[0.06em] transition-colors hover:border-ink/40"
         >
           Copy link
         </button>
@@ -75,17 +75,17 @@ export function ShareRow({ url, title }: { url: string; title: string }) {
           <button
             type="button"
             onClick={share}
-            className="min-h-11 rounded-[3px] border border-ink/25 px-4 font-heading text-[11.5px] tracking-[0.04em] transition-colors hover:border-ink/50"
+            className="min-h-11 rounded-full border border-[color:var(--line)] bg-card px-5 font-heading text-[12.5px] tracking-[0.06em] transition-colors hover:border-ink/40"
           >
             Share
           </button>
         )}
       </div>
 
-      <p aria-live="polite" className="mt-2 min-h-4 text-[12px] text-ink/70">
+      <p aria-live="polite" className="mt-2.5 min-h-4 text-[12.5px] text-ink/70">
         {message}
       </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-ink/55">
+      <p className="mt-1 text-[12px] leading-relaxed text-ink/55">
         Links sent with Share carry a small tag, so the visit shows up in the studio numbers.
       </p>
     </div>

@@ -3,7 +3,7 @@ import { ArtPlate } from "./art-plate";
 import type { ArtworkImage } from "@/lib/studio";
 
 /**
- * One set, as a cream block: two plates, a count, a name, one line.
+ * One set, as a soft panel: two plates, a count, a name, one line.
  * The whole block is the link, so nothing inside it needs to be.
  */
 export function CollectionBlock({
@@ -23,11 +23,11 @@ export function CollectionBlock({
     <li>
       <Link
         href={href}
-        className="group block h-full rounded-[2px] bg-cream p-5 transition-colors hover:bg-[#f0e3d6] sm:p-7"
+        className="group flex h-full flex-col rounded-[var(--radius-panel)] bg-mist p-5 shadow-[var(--shadow-panel)] transition-transform duration-300 hover:-translate-y-0.5 sm:p-7"
       >
         <div className="flex items-baseline justify-between gap-3">
-          <p className="type-label text-ink/80">Collection</p>
-          <p className="type-label text-ink/80">
+          <p className="type-label">Collection</p>
+          <p className="type-label">
             {count} {count === 1 ? "page" : "pages"}
           </p>
         </div>
@@ -38,14 +38,12 @@ export function CollectionBlock({
           ))}
         </div>
 
-        <div className="mt-5 flex items-baseline justify-between gap-3">
+        <div className="mt-auto flex items-baseline justify-between gap-3 pt-5">
           <h3 className="type-h3">{title}</h3>
-          <span aria-hidden className="type-label type-label-red">
-            View
-          </span>
+          <span className="type-label type-label-red">View</span>
         </div>
 
-        {note && <p className="type-meta mt-1 text-ink">{note}</p>}
+        {note && <p className="type-meta mt-1 text-ink/80">{note}</p>}
       </Link>
     </li>
   );

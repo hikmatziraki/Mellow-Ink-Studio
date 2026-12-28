@@ -16,20 +16,21 @@ export default async function CollectionsPage() {
   const [collections, images] = await Promise.all([getCollections(), getImages()]);
 
   return (
-    <div className="wrap py-10 sm:py-16">
+    <div className="wrap py-8 sm:py-12">
       <h1 className="type-h1">Collections</h1>
       <p className="type-body mt-3 max-w-[30rem]">
         The studio, grouped. Two sets for now: pages you print, and pages that live on a screen.
       </p>
 
-      <ul className="mt-10 grid gap-10 sm:grid-cols-2 sm:gap-12">
+      <div className="panel mt-8 px-4 py-6 sm:px-7 sm:py-8">
+      <ul className="grid gap-8 sm:grid-cols-2 sm:gap-10">
         {collections.map((collection) => {
           const cover = coverFor(collection, images);
           const count = imagesIn(collection, images).length;
 
           return (
             <li key={collection.id}>
-              <Link href={`/c/${collection.slug}`} className="group block">
+              <Link href={`/c/${collection.slug}`} className="group block transition-transform duration-300 hover:-translate-y-0.5">
                 {cover && <ArtPlate image={cover} ratio="4/5" />}
                 <div className="mt-4 flex items-baseline justify-between gap-4">
                   <h2 className="type-h2">{collection.title}</h2>
@@ -45,6 +46,7 @@ export default async function CollectionsPage() {
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }

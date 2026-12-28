@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF9F5",
+  themeColor: "#ECE2D9",
   width: "device-width",
   initialScale: 1,
 };
@@ -51,11 +51,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <PageView />
-        <SiteHeader />
-        <main id="main" className="pb-16 sm:pb-0">
-          {children}
-        </main>
-        <SiteFooter />
+        <div className="site-frame">
+          <SiteHeader />
+          <main id="main" className="pb-24 sm:pb-6">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
         <MobileTabBar />
       </body>
     </html>

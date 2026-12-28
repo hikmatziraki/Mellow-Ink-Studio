@@ -133,7 +133,7 @@ export function SignupSlip({ compact = false }: { compact?: boolean }) {
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-h-11 flex-1 rounded-[3px] border border-ink/40 bg-paper px-3.5 text-[16px] text-ink placeholder:text-ink/70 focus:border-red focus:outline-none"
+          className="min-h-11 flex-1 rounded-full border border-[color:var(--line)] bg-card px-5 text-[16px] text-ink placeholder:text-ink/55 focus:border-red focus:outline-none"
         />
         <button type="submit" disabled={!consent || state === "sending"} className="btn btn-red disabled:opacity-40">
           {state === "sending" ? "Sending…" : "Join"}

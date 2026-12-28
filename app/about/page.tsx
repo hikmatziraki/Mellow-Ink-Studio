@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="wrap max-w-2xl py-10 sm:py-16">
+    <div className="wrap max-w-2xl py-8 sm:py-12">
       <h1 className="type-h1">About the studio</h1>
 
       {/* the mascot, at rest */}
-      <figure className="mt-8 flex items-center gap-6">
+      <figure className="panel mt-8 flex items-center gap-6 px-6 py-6">
         <SleepingCat className="h-20 w-24 shrink-0 text-ink/80" />
         <figcaption className="type-meta">Miso, who sleeps through the work.</figcaption>
       </figure>
@@ -66,7 +66,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div className="mt-9 border-t border-ink/10 pt-5">
+      <div className="mt-9 hairline pt-5">
         <h2 className="type-h3">Write to me</h2>
         <a
           href={`mailto:${SITE.email}`}
