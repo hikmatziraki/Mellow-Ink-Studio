@@ -110,6 +110,11 @@ browser directives such as `width=device-width` are exempt, because the brief ex
 Both export routes answer a signed out visitor with a plain 401, and both send
 `cache-control: no-store`.
 
+To see what your own visit would record, open `/api/track` in the browser on the device you are
+holding. It answers with the country, the device and the browser it read from that request, and it
+stores nothing, so it is safe to open any time. If it says `Not recorded`, the request carried no
+answer and the panel will print the same words instead of filling the gap.
+
 ```bash
 npm run test:admin   # the Kabul day buckets and the Pin Kit copy, no browser needed
 ```

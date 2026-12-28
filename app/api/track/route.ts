@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabasePublic } from "@/lib/supabase-server";
-import { browserOf, deviceOf } from "@/lib/visitor";
+import { browserOf, countryName, deviceOf } from "@/lib/visitor";
 
 const ALLOWED = new Set(["page_view", "download", "outbound_click", "signup"]);
 
@@ -96,6 +96,7 @@ export async function POST(req: Request) {
       utm_source: text(utmSource, 80),
       utm_medium: text(utmMedium, 80),
       country: countryOf(req),
+      countryName: countryName(countryOf(req)),
       device: deviceOf(userAgent),
       browser: browserOf(userAgent),
     });
@@ -103,4 +104,25 @@ export async function POST(req: Request) {
   }
 
   return new NextResponse(null, { status: 204 });
+}
+
+/**
+ * A check you can do from your own phone: open this address in the browser and
+ * it answers with exactly what would be written down for that visit. It stores
+ * nothing and it tells you nothing about anyone else, so it is safe to leave
+ * here. If the country says Not recorded, the network did not say where it was,
+ * and the panel will say the same thing rather than guess.
+ */
+export async function GET(req: Request) {
+  const userAgent = header(req, "user-agent");
+  return NextResponse.json(
+    {
+      country: countryOf(req),
+      countryName: countryName(countryOf(req)),
+      device: deviceOf(userAgent),
+      browser: browserOf(userAgent),
+      note: "This is what one visit from this browser would record.",
+    },
+    { headers: { "cache-control": "no-store" } },
+  );
 }
