@@ -94,9 +94,19 @@ export default async function AdminPage() {
   }
 
   const sb = await supabaseAuth();
-  const [{ data: images }, { data: picks }, eventResult] = await Promise.all([
-    sb!.from("images").select("*").order("position", { ascending: true }),
-    sb!.from("picks").select("*").order("sort_order", { ascending: true }),
+  const [{ data: images }, { data: picks }, { data: sets }, eventResult] = await Promise.all([
+    // The same order the site uses: the position number, then the newest arrival.
+    sb!
+      .from("images")
+      .select("*")
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: false }),
+    sb!
+      .from("picks")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false }),
+    sb!.from("collections").select("id,title,position").order("position", { ascending: true }),
     sb!
       .from("events")
       .select("type,slug,path,created_at,referrer_host,utm_source,country,device,browser")
@@ -104,6 +114,7 @@ export default async function AdminPage() {
       .limit(5000),
   ]);
 
+  const collections = (sets ?? []) as { id: string; title: string }[];
   const events = eventResult.data;
   const eventsError = eventResult.error?.message ?? null;
 
@@ -358,11 +369,19 @@ export default async function AdminPage() {
                 options={Object.keys(STUDY_LABELS)}
                 render={(o) => STUDY_LABELS[o] ?? o}
               />
+              <Select
+                label="Which set it belongs to"
+                name="collection_id"
+                defaultValue={f?.collection_id ?? ""}
+                options={["", ...collections.map((set) => set.id)]}
+                render={(id) => collections.find((set) => set.id === id)?.title ?? "The kind decides"}
+              />
               <Field
                 label="Order"
                 name="position"
                 type="number"
                 defaultValue={String(f?.position ?? 0)}
+                hint="Zero comes first. Two pages with the same number: the newest one leads."
               />
               <Extra>
                 <Field

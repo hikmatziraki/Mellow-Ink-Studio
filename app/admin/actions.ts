@@ -65,6 +65,21 @@ function slugify(value: string) {
 const STUDIES = ["calendar", "tracker", "wallpaper", "print", "sticker"];
 const CATEGORIES = ["planner", "frame", "supply", "other"];
 
+type Supabase = NonNullable<Awaited<ReturnType<typeof supabaseAuth>>>;
+
+/**
+ * Which set a page sits in, and so which section of the site it shows up in.
+ * A set chosen in the panel wins. With none chosen, the drawing decides: a
+ * wallpaper belongs with the screens, everything else with the paper pages.
+ */
+async function setForStudy(sb: Supabase, study: string, chosen: string) {
+  const { data } = await sb.from("collections").select("id,slug");
+  const sets = data ?? [];
+  if (chosen && sets.some((set) => set.id === chosen)) return chosen;
+  const wanted = study === "wallpaper" ? "screens" : "paper";
+  return sets.find((set) => set.slug === wanted)?.id ?? null;
+}
+
 /* ── signing in and out ───────────────────────────────────────────────── */
 
 export async function signIn(_prev: string | null, formData: FormData): Promise<string | null> {
@@ -122,13 +137,17 @@ export async function saveImage(
     return { ok: false, message: "The image alt text needs at least three characters." };
   }
 
-  const study = str(formData, "study");
+  const typedStudy = str(formData, "study");
+  const study = STUDIES.includes(typedStudy) ? typedStudy : "calendar";
+  const collectionId = await setForStudy(sb, study, str(formData, "collection_id"));
+
   const row = {
     slug,
     title,
     description: str(formData, "description").slice(0, 600) || null,
     alt_text: alt,
-    study: STUDIES.includes(study) ? study : "calendar",
+    study,
+    collection_id: collectionId,
     type: "free",
     is_published: bool(formData, "is_published"),
     position: num(formData, "position"),
@@ -154,6 +173,8 @@ export async function saveImage(
   revalidatePath("/admin");
   revalidatePath("/admin/subscribers");
   revalidatePath("/freebies");
+  revalidatePath("/collections");
+  revalidatePath("/c/[slug]", "page");
   revalidatePath("/");
   revalidatePath(`/p/${slug}`);
 

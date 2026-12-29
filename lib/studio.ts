@@ -10,6 +10,12 @@ import type { Pick } from "@/lib/database.types";
  * so what you see on the page is a sheet you can print, not a mock-up.
  * Rows in Supabase win over the seeds below; the seeds keep the site whole
  * if the database is unreachable.
+ *
+ * The order is the studio's own, and it is the same everywhere: the position
+ * number first, then the newest arrival. A page typed into the panel starts at
+ * position zero, so whatever the owner adds by hand stands in front of the
+ * drawings that shipped with the site: first on the front page, first in the
+ * free pages list, first inside its set.
  */
 
 export type ImageKind = "free" | "paid" | "affiliate";
@@ -39,6 +45,8 @@ export type ArtworkImage = {
   download_path: string | null;
   is_published: boolean;
   position: number;
+  /** when the row arrived; it decides the order among pages sharing a position */
+  created_at?: string;
   /** which drawing the plate falls back to when there is no preview yet */
   study: Study;
 };
@@ -242,10 +250,11 @@ export async function getImages(): Promise<ArtworkImage[]> {
   const { data, error } = await sb
     .from("images")
     .select(
-      "id,slug,title,description,alt_text,tags,collection_id,type,button_url,price_label,preview_path,preview_small_path,download_path,is_published,position,study",
+      "id,slug,title,description,alt_text,tags,collection_id,type,button_url,price_label,preview_path,preview_small_path,download_path,is_published,position,study,created_at",
     )
     .eq("is_published", true)
-    .order("position", { ascending: true });
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: false });
   if (error) return seedImages;
   if (!data?.length) return seedImages;
   return (data as Omit<ArtworkImage, "study">[]).map((row) => ({
@@ -280,7 +289,8 @@ export async function getStudioPicks(): Promise<Pick[]> {
     .from("picks")
     .select("*")
     .eq("is_published", true)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
   if (error) return seedPicks;
   if (!data?.length) return seedPicks;
   return data as Pick[];

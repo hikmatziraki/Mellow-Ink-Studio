@@ -8,14 +8,11 @@ import { getCollections, getImages, imagesIn, publicAssetUrl } from "@/lib/studi
 // The calendar sheet is drawn from the live catalogue, so this renders per request.
 export const dynamic = "force-dynamic";
 
-const PREFERRED = ["january-2027", "sleeping-cat-tracker", "slow-days-print-set"];
-
 export default async function HomePage() {
   const [images, collections] = await Promise.all([getImages(), getCollections()]);
-  const three = [
-    ...PREFERRED.flatMap((slug) => images.filter((i) => i.slug === slug)),
-    ...images.filter((i) => !PREFERRED.includes(i.slug)),
-  ].slice(0, 3);
+  // No hand-picked list here: the front page follows the same order as the rest
+  // of the site, so a page the studio adds tonight is the first thing on it.
+  const three = images.slice(0, 3);
 
   const january = images.find((i) => i.slug === "january-2027");
   const plate = publicAssetUrl(january?.preview_path ?? "/previews/january-2027.png") ?? "";
@@ -84,7 +81,7 @@ export default async function HomePage() {
           <div className="section-head">
             <h2 className="type-h2">Free pages</h2>
             <Link href="/freebies" className="type-label type-label-red">
-              All seven
+              All {images.length}
             </Link>
           </div>
 
