@@ -30,7 +30,7 @@ export function Shell({
         wide ? "max-w-4xl" : "max-w-lg"
       } [font-family:var(--font-body)]`}
     >
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-[var(--gap-block)] flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 font-heading text-[12.5px] text-ink/45">
           MellowInk Studio
           <span aria-hidden className="text-ink/25">
@@ -83,7 +83,7 @@ export function Notice({
 }) {
   return (
     <div
-      className={`rounded-[18px] px-4 py-3.5 text-[13px] leading-relaxed ${
+      className={`rounded-[var(--radius-block)] p-[var(--pad-block)] text-[13px] leading-relaxed ${
         tone === "warn" ? "bg-blush/50 text-ink" : "bg-mist text-ink/80"
       }`}
     >
@@ -104,7 +104,7 @@ export function AdminNav({ active }: { active: string }) {
   return (
     <nav
       aria-label="Panel sections"
-      className="mt-6 flex flex-wrap gap-1 rounded-full bg-mist p-1.5"
+      className="mt-5 flex flex-wrap gap-1 rounded-full bg-mist p-1.5"
     >
       {NAV.map((item) => {
         const on = active === item.href;
@@ -135,7 +135,7 @@ export function Stat({
   note?: string;
 }) {
   return (
-    <div className="rounded-[18px] bg-mist px-3.5 py-3.5">
+    <div className="rounded-[var(--radius-block)] bg-mist p-[var(--pad-block)]">
       <p className="font-heading text-[26px] leading-none tabular-nums">{value}</p>
       <p className="mt-1.5 text-[11.5px] text-ink/65">{label}</p>
       {note && <p className="text-[10.5px] text-ink/45">{note}</p>}
@@ -156,10 +156,10 @@ export function Panel({
   tone?: "panel" | "plain";
 }) {
   return (
-    <section className="mt-10">
+    <section className="section-gap">
       <h2 className="type-h2">{title}</h2>
       {hint && <p className="mt-1.5 max-w-[42rem] text-[13px] leading-relaxed text-ink/60">{hint}</p>}
-      <div className={`mt-4 ${tone === "panel" ? "panel px-4 py-4 sm:px-6 sm:py-5" : ""}`}>
+      <div className={`mt-[var(--gap-block)] ${tone === "panel" ? "panel" : ""}`}>
         {children}
       </div>
     </section>
@@ -183,7 +183,7 @@ export function Sub({ title, note }: { title: string; note?: string }) {
  */
 export function How({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="rounded-[14px] bg-cream/70 px-3.5 py-2.5">
+    <details className="rounded-[var(--radius-block)] bg-cream/70 p-3">
       <summary className="cursor-pointer font-heading text-[12px] text-ink/65">{title}</summary>
       <div className="mt-2 space-y-2 text-[12.5px] leading-relaxed text-ink/60">{children}</div>
     </details>
@@ -191,7 +191,7 @@ export function How({ title, children }: { title: string; children: React.ReactN
 }
 
 const INPUT =
-  "mt-1.5 min-h-11 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 py-2 text-[15px] text-ink placeholder:text-ink/40 focus:border-red focus:outline-none";
+  "mt-1.5 min-h-11 w-full rounded-[var(--radius-block)] border border-[color:var(--line)] bg-card px-3.5 py-2 text-[15px] text-ink placeholder:text-ink/40 focus:border-red focus:outline-none";
 
 export function Field({
   label,
@@ -276,7 +276,7 @@ export function Checkbox({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex min-h-11 items-center gap-2.5 rounded-[14px] bg-cream/60 px-3.5 text-[13px] text-ink/80">
+    <label className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-block)] bg-cream/60 px-3.5 text-[13px] text-ink/80">
       <input
         type="checkbox"
         name={name}
@@ -291,7 +291,7 @@ export function Checkbox({
 /** The open and shut block that holds the paths and the phone uploads. */
 export function Extra({ children }: { children: React.ReactNode }) {
   return (
-    <details className="rounded-[16px] bg-cream/60 px-3.5 py-3 sm:col-span-2">
+    <details className="rounded-[var(--radius-block)] bg-cream/60 p-3 sm:col-span-2">
       <summary className="cursor-pointer font-heading text-[12px] text-ink/70">
         Files and paths
       </summary>
@@ -327,7 +327,7 @@ export function ItemList<T extends { id: string; is_published: boolean }>({
   return (
     <div className="space-y-3">
       {/* add: folded so the list is what you see first */}
-      <details className="rounded-[18px] bg-cream/60 px-3.5 py-3">
+      <details className="rounded-[var(--radius-block)] bg-cream/60 p-3">
         <summary className="flex cursor-pointer flex-wrap items-center gap-2 font-heading text-[13px]">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red text-[13px] leading-none text-paper">
             +
@@ -349,7 +349,7 @@ export function ItemList<T extends { id: string; is_published: boolean }>({
       {items.map((item) => (
         <article
           key={item.id}
-          className="rounded-[18px] bg-card px-3.5 py-3 shadow-[var(--shadow-panel)] ring-1 ring-[color:var(--line-soft)] sm:px-4 sm:py-3.5"
+          className="tile"
         >
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <div className="min-w-0">
@@ -408,7 +408,7 @@ export function ItemList<T extends { id: string; is_published: boolean }>({
       ))}
 
       {items.length === 0 && (
-        <p className="rounded-[18px] bg-mist px-4 py-3 text-[13px] text-ink/60">
+        <p className="rounded-[var(--radius-block)] bg-mist p-[var(--pad-block)] text-[13px] text-ink/60">
           Nothing here yet. Use the block above to add the first one.
         </p>
       )}
@@ -466,7 +466,7 @@ export function Rows({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[32rem] text-left text-[13px]">
+      <table className="w-full min-w-[26rem] text-left text-[13px]">
         <thead>
           <tr className="text-[11.5px] tracking-[0.04em] text-ink/45">
             {head.map((cell) => (

@@ -21,7 +21,7 @@ export default async function SearchPage() {
         Seven pages so far. Type a word, or scroll them all.
       </p>
 
-      <div className="mt-8">
+      <div className="mt-[var(--gap-block)]">
         <SearchList images={images} />
       </div>
     </div>

@@ -23,8 +23,8 @@ export default async function FreebiesPage() {
         Letter, or save a wallpaper to your phone. No signup, no checkout.
       </p>
 
-      <div className="panel mt-8 px-4 py-6 sm:px-7 sm:py-8">
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10">
+      <div className="panel mt-[var(--gap-block)]">
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
         {images.map((item) => (
           <li key={item.id}>
             <Link href={`/p/${item.slug}`} className="group block">
@@ -39,7 +39,7 @@ export default async function FreebiesPage() {
       </ul>
       </div>
 
-      <p className="type-meta mt-10 hairline pt-5">
+      <p className="type-meta section-gap hairline pt-5">
         Personal use only. Print as many copies as you like, but please don&apos;t resell the files
         or put them up on another site.{" "}
         <Link href="/license" className="ink-link text-ink">

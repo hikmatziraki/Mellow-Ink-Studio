@@ -53,7 +53,7 @@ export function CopyField({
         value={value}
         dir={mono ? "ltr" : undefined}
         onFocus={(event) => event.currentTarget.select()}
-        className={`mt-1.5 w-full resize-y rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 py-2.5 text-[13.5px] leading-relaxed focus:border-red focus:outline-none ${
+        className={`mt-1.5 w-full resize-y rounded-[var(--radius-block)] border border-[color:var(--line)] bg-card px-3.5 py-2.5 text-[13.5px] leading-relaxed focus:border-red focus:outline-none ${
           mono ? "text-left [font-family:ui-monospace,monospace]" : ""
         }`}
       />

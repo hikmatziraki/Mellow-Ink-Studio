@@ -85,7 +85,7 @@ export default async function AdminPage() {
     return (
       <Shell>
         <Head label="Private" title="Studio panel" note="Only the studio owner can sign in." />
-        <div className="panel mt-6 px-4 py-5 sm:px-6">
+        <div className="panel mt-[var(--gap-block)]">
           <AdminLogin />
         </div>
       </Shell>
@@ -165,7 +165,7 @@ export default async function AdminPage() {
       )}
 
       {/* ── the numbers, in Kabul time ────────────────────────────────── */}
-      <section className="mt-10">
+      <section className="section-gap">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="type-h2">Numbers</h2>
           <p className="text-[12px] text-ink/50">
@@ -174,7 +174,7 @@ export default async function AdminPage() {
           </p>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="mt-[var(--gap-block)] grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Page views" value={sum.views} />
           <Stat label="Downloads" value={sum.downloads} />
           <Stat label="Outbound clicks" value={sum.clicks} />
@@ -185,7 +185,7 @@ export default async function AdminPage() {
           />
         </div>
 
-        <div className="panel mt-3 px-4 py-4 sm:px-5">
+        <div className="panel mt-3">
           <div className="flex items-end justify-between gap-1">
             {last14.map((day) => {
               const height = Math.max(
@@ -267,7 +267,7 @@ export default async function AdminPage() {
           </div>
         </div>
 
-        <div className="panel mt-3 px-4 py-4 sm:px-5">
+        <div className="panel mt-3">
           <Sub
             title="The last visits, one line each"
             note="Each visit exactly as it was written down. A visit from before a field was being kept says Not recorded. Nothing here is filled in afterwards."
@@ -291,7 +291,7 @@ export default async function AdminPage() {
         </div>
 
         {top.length > 0 && (
-          <div className="panel mt-3 px-4 py-4 sm:px-5">
+          <div className="panel mt-3">
             <Sub title="The pages that were opened" />
             <Rows head={["Page", "Views", "Downloads", "Clicks"]}>
               {top.map((row) => (

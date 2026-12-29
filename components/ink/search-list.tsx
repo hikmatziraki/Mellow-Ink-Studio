@@ -45,7 +45,7 @@ export function SearchList({ images }: { images: ArtworkImage[] }) {
       </p>
 
       {results.length > 0 && (
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12">
+        <ul className="mt-[var(--gap-block)] grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
           {results.map((item) => (
             <li key={item.id}>
               <Link href={`/p/${item.slug}`} className="group block">

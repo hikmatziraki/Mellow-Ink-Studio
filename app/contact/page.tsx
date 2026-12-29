@@ -53,7 +53,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <p className="type-meta mt-10 flex items-center gap-2 border-t border-ink/10 pt-4">
+      <p className="type-meta section-gap hairline flex items-center gap-2 pt-5">
         <CatMark className="h-4 w-6 text-ink/35" />
         I answer slowly but always, usually within a few days.
       </p>

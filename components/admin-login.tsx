@@ -18,7 +18,7 @@ export function AdminLogin() {
           type="email"
           required
           autoComplete="email"
-          className="mt-1.5 min-h-11 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
+          className="mt-1.5 min-h-11 w-full rounded-[var(--radius-block)] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
         />
       </div>
       <div>
@@ -31,7 +31,7 @@ export function AdminLogin() {
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1.5 min-h-11 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
+          className="mt-1.5 min-h-11 w-full rounded-[var(--radius-block)] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
         />
       </div>
       {error && (

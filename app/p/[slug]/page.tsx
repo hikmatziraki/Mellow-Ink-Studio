@@ -97,8 +97,8 @@ export default async function PiecePage({ params }: Params) {
       </nav>
 
       {/* the piece: a plate on its mount, and everything you can do with it */}
-      <div className="panel mt-5 grid gap-6 px-4 py-5 sm:gap-10 sm:px-7 sm:py-7 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
-        <div className="rounded-[var(--radius-tile)] bg-card p-4 shadow-[var(--shadow-panel)] sm:p-6">
+      <div className="panel mt-4 grid gap-6 sm:gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
+        <div className="rounded-[var(--radius-block)] bg-card p-3 shadow-[var(--shadow-panel)] sm:p-4">
           <ArtPlate image={image} ratio="4/5" priority />
         </div>
 
@@ -148,15 +148,15 @@ export default async function PiecePage({ params }: Params) {
       </div>
 
       {siblings.length > 0 && (
-        <section className="mt-10">
-          <div className="section-head px-1">
+        <section className="section-gap">
+          <div className="section-head">
             <h2 className="type-h2">More free pages</h2>
             <Link href="/freebies" className="type-label type-label-red">
               All seven
             </Link>
           </div>
-          <div className="panel mt-5 px-4 py-5 sm:px-7 sm:py-6">
-            <ul className="grid grid-cols-3 gap-3 sm:gap-6">
+          <div className="panel mt-[var(--gap-block)]">
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
               {siblings.map((item) => (
                 <li key={item.id}>
                   <Link href={`/p/${item.slug}`} className="group block">

@@ -73,9 +73,9 @@ export default async function PinKitPage({ params }: Params) {
         <div>
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt={kit.alt} className="w-full rounded-[16px] ring-1 ring-[color:var(--line-soft)]" />
+            <img src={preview} alt={kit.alt} className="w-full rounded-[var(--radius-block)] ring-1 ring-[color:var(--line-soft)]" />
           ) : (
-            <p className="rounded-[16px] bg-mist p-3 text-[12px] text-ink/60">
+            <p className="rounded-[var(--radius-block)] bg-mist p-3 text-[12px] text-ink/60">
               This piece has no preview image yet.
             </p>
           )}

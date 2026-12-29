@@ -17,7 +17,7 @@ export default function AboutPage() {
       <h1 className="type-h1">About the studio</h1>
 
       {/* the mascot, at rest */}
-      <figure className="panel mt-8 flex items-center gap-6 px-6 py-6">
+      <figure className="panel mt-[var(--gap-block)] flex items-center gap-5">
         <SleepingCat className="h-20 w-24 shrink-0 text-ink/80" />
         <figcaption className="type-meta">Miso, who sleeps through the work.</figcaption>
       </figure>
@@ -66,7 +66,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div className="mt-9 hairline pt-5">
+      <div className="section-gap hairline pt-5">
         <h2 className="type-h3">Write to me</h2>
         <a
           href={`mailto:${SITE.email}`}
@@ -77,7 +77,7 @@ export default function AboutPage() {
         <p className="type-meta mt-1.5">Questions about paper, sizes or a download that won&apos;t open.</p>
       </div>
 
-      <p className="type-meta mt-8 flex items-center gap-2">
+      <p className="type-meta mt-[var(--gap-block)] flex items-center gap-2">
         <CatMark className="h-4 w-6 text-ink/35" />
         Drawn and printed in one small room.
       </p>

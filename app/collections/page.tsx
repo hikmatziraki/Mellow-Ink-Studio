@@ -22,8 +22,8 @@ export default async function CollectionsPage() {
         The studio, grouped. Two sets for now: pages you print, and pages that live on a screen.
       </p>
 
-      <div className="panel mt-8 px-4 py-6 sm:px-7 sm:py-8">
-      <ul className="grid gap-8 sm:grid-cols-2 sm:gap-10">
+      <div className="panel mt-[var(--gap-block)]">
+      <ul className="grid gap-6 sm:grid-cols-2 sm:gap-8">
         {collections.map((collection) => {
           const cover = coverFor(collection, images);
           const count = imagesIn(collection, images).length;

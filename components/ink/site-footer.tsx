@@ -10,8 +10,8 @@ const SMALL = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-10 border-t border-[color:var(--line-soft)] bg-mist/60">
-      <div className="wrap py-10 sm:py-12">
+    <footer className="section-gap pb-24 border-t border-[color:var(--line-soft)] bg-mist/60 sm:pb-0">
+      <div className="wrap py-8 sm:py-10">
         <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
           <Link href="/" className="flex items-center gap-2.5" aria-label={`${SITE.name}, home`}>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-card">
@@ -33,7 +33,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-[color:var(--line-soft)] pt-6 text-[0.85rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-[var(--gap-block)] flex flex-col gap-3 border-t border-[color:var(--line-soft)] pt-5 text-[0.85rem] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {SITE.name}. Drawn by one pair of hands.
           </p>

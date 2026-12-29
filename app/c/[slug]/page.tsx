@@ -35,7 +35,7 @@ export default async function CollectionPage({ params }: Params) {
         Collections
       </Link>
 
-      <header className="band mt-5 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-6 py-8 sm:px-10 sm:py-11">
+      <header className="band mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
         <div>
           <h1 className="type-h1">{collection.title}</h1>
           {collection.description && (
@@ -48,10 +48,10 @@ export default async function CollectionPage({ params }: Params) {
       </header>
 
       {pieces.length === 0 ? (
-        <p className="type-body mt-10">This set is empty for now. The next page lands on the first.</p>
+        <p className="type-body mt-[var(--gap-block)]">This set is empty for now. The next page lands on the first.</p>
       ) : (
-        <div className="panel mt-6 px-4 py-6 sm:px-7 sm:py-8">
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10">
+        <div className="panel mt-[var(--gap-block)]">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
           {pieces.map((item) => (
             <li key={item.id}>
               <Link href={`/p/${item.slug}`} className="group block">

@@ -19,7 +19,7 @@ export default function AdminError({
       <p className="type-label type-label-red">The panel</p>
       <h1 className="type-h1 mt-2">That did not go through</h1>
 
-      <div className="panel mt-5 px-4 py-5 text-[13.5px] leading-relaxed text-ink/75">
+      <div className="panel mt-4 text-[13.5px] leading-relaxed text-ink/75">
         <p>
           Something on the server stopped while the page was loading. Nothing is half saved: a write
           either finished or it did not.
@@ -38,7 +38,7 @@ export default function AdminError({
       <button
         type="button"
         onClick={reset}
-        className="btn btn-ink mt-5"
+        className="btn btn-ink mt-[var(--gap-block)]"
       >
         Load the panel again
       </button>

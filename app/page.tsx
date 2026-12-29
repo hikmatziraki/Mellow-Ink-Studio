@@ -24,7 +24,7 @@ export default async function HomePage() {
     <>
       {/* the band: what this is, the one thing to click, and the card itself */}
       <section className="wrap pt-4 sm:pt-7">
-        <div className="band grid items-center gap-10 px-6 py-11 sm:grid-cols-[1.02fr_0.98fr] sm:gap-14 sm:px-12 sm:py-16">
+        <div className="band grid items-center gap-8 sm:grid-cols-[1.02fr_0.98fr] sm:gap-12">
           <div className="text-center sm:text-left">
             <p className="type-label">A small illustration studio</p>
 
@@ -39,7 +39,7 @@ export default async function HomePage() {
               home.
             </p>
 
-            <Link href="/freebies" className="btn btn-red mt-8">
+            <Link href="/freebies" className="btn btn-red mt-7">
               Get a free page
             </Link>
           </div>
@@ -52,7 +52,7 @@ export default async function HomePage() {
 
       {/* the sets, so the whole studio fits on one screen */}
       {collections.length > 0 && (
-        <section className="wrap mt-14">
+        <section className="wrap section-gap">
           <div className="section-head">
             <h2 className="type-h2">Collections</h2>
             <Link href="/collections" className="type-label type-label-red">
@@ -80,7 +80,7 @@ export default async function HomePage() {
 
       {/* three pages in one soft panel, and nothing else to decide */}
       {three.length > 0 && (
-        <section className="wrap mt-14">
+        <section className="wrap section-gap">
           <div className="section-head">
             <h2 className="type-h2">Free pages</h2>
             <Link href="/freebies" className="type-label type-label-red">
@@ -88,8 +88,8 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="panel mt-6 px-4 py-5 sm:px-7 sm:py-7">
-            <ul className="grid grid-cols-3 gap-3 sm:gap-6">
+          <div className="panel mt-[var(--gap-block)]">
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
               {three.map((item) => (
                 <li key={item.id}>
                   <Link href={`/p/${item.slug}`} className="group block">
@@ -111,8 +111,8 @@ export default async function HomePage() {
       )}
 
       {/* who draws this, and one page a month */}
-      <section className="wrap mt-14">
-        <div className="band flex flex-col gap-8 px-6 py-10 sm:flex-row sm:items-end sm:justify-between sm:gap-14 sm:px-12 sm:py-14">
+      <section className="wrap section-gap">
+        <div className="band flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between sm:gap-12">
           <div>
             <h2 className="type-h2">One person, one ink line.</h2>
             <p className="type-body mt-3 max-w-[24rem] text-ink">

@@ -104,7 +104,7 @@ export function UploadField({
           const file = event.target.files?.[0];
           if (file) void pick(file);
         }}
-        className="mt-1.5 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3 py-2.5 text-[13px] file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1.5 file:font-heading file:text-[12px] file:text-paper focus:border-red focus:outline-none"
+        className="mt-1.5 w-full rounded-[var(--radius-block)] border border-[color:var(--line)] bg-card px-3 py-2.5 text-[13px] file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1.5 file:font-heading file:text-[12px] file:text-paper focus:border-red focus:outline-none"
       />
 
       {hint && <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/50">{hint}</p>}

@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteHeaderSlot>
             <SiteHeader />
           </SiteHeaderSlot>
-          <main id="main" className="pb-24 sm:pb-6">
+          <main id="main">
             {children}
           </main>
           <SiteFooterSlot>

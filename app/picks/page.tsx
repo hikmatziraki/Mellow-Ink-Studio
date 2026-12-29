@@ -50,7 +50,7 @@ export default async function PicksPage() {
         if (!items.length) return null;
 
         return (
-          <section key={group.key} className="panel mt-6 px-5 py-6 sm:px-7 sm:py-7">
+          <section key={group.key} className="panel mt-[var(--gap-block)]">
             <h2 className="type-h2">{group.title}</h2>
 
             <ul>
