@@ -62,19 +62,28 @@ export async function requestUploadTicket(input: {
     return { ok: false, error: "The file is larger than 25 MB." };
   }
 
-  const sb = await supabaseAuth();
-  if (!sb) return { ok: false, error: "Supabase is not connected." };
-  const {
-    data: { user },
-  } = await sb.auth.getUser();
-  if (!user) return { ok: false, error: "You are not signed in. Sign in again." };
+  try {
+    const sb = await supabaseAuth();
+    if (!sb) return { ok: false, error: "Supabase is not connected." };
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
+    if (!user) {
+      return { ok: false, error: "Your sign in has run out. Sign in again, then send the file." };
+    }
 
-  const path = `${input.folder}/${Date.now()}-${safeName(input.name)}`;
-  const { data, error } = await sb.storage.from("public").createSignedUploadUrl(path);
-  if (error || !data) {
-    return { ok: false, error: `The upload ticket was not created: ${error?.message ?? "no reason given"}` };
+    const path = `${input.folder}/${Date.now()}-${safeName(input.name)}`;
+    const { data, error } = await sb.storage.from("public").createSignedUploadUrl(path);
+    if (error || !data) {
+      return {
+        ok: false,
+        error: `The upload ticket was not created: ${error?.message ?? "no reason given"}`,
+      };
+    }
+
+    // The token is the whole permission: it names one path, and it expires.
+    return { ok: true, path: data.path ?? path, token: data.token };
+  } catch {
+    return { ok: false, error: "Storage did not answer. Check the connection, then try again." };
   }
-
-  // The token is the whole permission: it names one path, and it expires.
-  return { ok: true, path: data.path ?? path, token: data.token };
 }

@@ -11,6 +11,7 @@ import { SiteHeader } from "@/components/ink/site-header";
 import { SiteFooter } from "@/components/ink/site-footer";
 import { MobileTabBar } from "@/components/ink/mobile-tabbar";
 import { PageView } from "@/components/ink/page-view";
+import { SiteFooterSlot, SiteHeaderSlot } from "@/components/ink/site-chrome";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -52,11 +53,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <PageView />
         <div className="site-frame">
-          <SiteHeader />
+          <SiteHeaderSlot>
+            <SiteHeader />
+          </SiteHeaderSlot>
           <main id="main" className="pb-24 sm:pb-6">
             {children}
           </main>
-          <SiteFooter />
+          <SiteFooterSlot>
+            <SiteFooter />
+          </SiteFooterSlot>
         </div>
         <MobileTabBar />
       </body>

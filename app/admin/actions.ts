@@ -3,16 +3,41 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabaseAuth } from "@/lib/supabase-auth";
+import { why, type ActionResult } from "@/components/admin/form-state";
 import type { Pick as PickRow } from "@/lib/database.types";
 
-async function requireAdmin() {
+/**
+ * Every action here answers with a sentence instead of throwing.
+ *
+ * Before this, a refused write or an expired session threw out of the action,
+ * and the whole panel was replaced by the generic error page: nothing to read,
+ * nothing to fix. Now the failure comes back as a message next to the button
+ * that caused it, and the panel stays where it is.
+ */
+
+type Admin =
+  | { ok: true; sb: NonNullable<Awaited<ReturnType<typeof supabaseAuth>>> }
+  | { ok: false; message: string };
+
+async function requireAdmin(): Promise<Admin> {
   const sb = await supabaseAuth();
-  if (!sb) throw new Error("Supabase is not connected.");
-  const {
-    data: { user },
-  } = await sb.auth.getUser();
-  if (!user) throw new Error("You are not signed in.");
-  return sb;
+  if (!sb) return { ok: false, message: "Supabase is not connected, so nothing was saved." };
+
+  try {
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
+    if (!user) {
+      return {
+        ok: false,
+        message: "Your sign in has run out. Sign in again, then press save once more.",
+      };
+    }
+  } catch {
+    return { ok: false, message: "The sign in could not be checked. Try once more." };
+  }
+
+  return { ok: true, sb };
 }
 
 function str(fd: FormData, key: string) {
@@ -32,10 +57,13 @@ function num(fd: FormData, key: string) {
 function slugify(value: string) {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 }
+
+const STUDIES = ["calendar", "tracker", "wallpaper", "print", "sticker"];
+const CATEGORIES = ["planner", "frame", "supply", "other"];
 
 /* ── signing in and out ───────────────────────────────────────────────── */
 
@@ -52,7 +80,7 @@ export async function signIn(_prev: string | null, formData: FormData): Promise<
   redirect("/admin");
 }
 
-export async function signOut() {
+export async function signOut(_prev: ActionResult, _formData: FormData): Promise<ActionResult> {
   const sb = await supabaseAuth();
   await sb?.auth.signOut();
   revalidatePath("/admin");
@@ -61,23 +89,50 @@ export async function signOut() {
 
 /* ── pages (the images table) ─────────────────────────────────────────── */
 
-export async function saveImage(formData: FormData) {
-  const sb = await requireAdmin();
+export async function saveImage(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const sb = admin.sb;
+
   const id = str(formData, "id");
   const upload = str(formData, "download_upload_path").slice(0, 300);
   const previewUpload = str(formData, "preview_upload_path").slice(0, 300);
 
+  const title = str(formData, "title").slice(0, 160);
+  if (!title) {
+    return { ok: false, message: "A title is needed, so the page has a name." };
+  }
+
+  const slug = slugify(str(formData, "slug") || title);
+  if (slug.length < 2) {
+    return {
+      ok: false,
+      message: "The page address needs at least two letters or numbers. Try another one.",
+    };
+  }
+
+  // The table asks for at least three characters of alt text, and no more than
+  // two hundred. Say so here, before the database has to refuse the write.
+  const typedAlt = str(formData, "alt_text");
+  const alt = (typedAlt || title).slice(0, 200);
+  if (alt.length < 3) {
+    return { ok: false, message: "The image alt text needs at least three characters." };
+  }
+
+  const study = str(formData, "study");
   const row = {
-    slug: slugify(str(formData, "slug") || str(formData, "title")),
-    title: str(formData, "title").slice(0, 160),
+    slug,
+    title,
     description: str(formData, "description").slice(0, 600) || null,
-    alt_text: str(formData, "alt_text").slice(0, 300) || str(formData, "title").slice(0, 300),
-    study: str(formData, "study") || "calendar",
+    alt_text: alt,
+    study: STUDIES.includes(study) ? study : "calendar",
     type: "free",
     is_published: bool(formData, "is_published"),
     position: num(formData, "position"),
   };
-  if (!row.slug || !row.title) throw new Error("A title and a page address are required.");
 
   // A file uploaded from the phone wins; a typed path is the fallback.
   const previewPath = previewUpload || str(formData, "preview_path").slice(0, 300);
@@ -88,104 +143,164 @@ export async function saveImage(formData: FormData) {
     if (previewPath) patch.preview_path = previewPath;
     if (downloadPath) patch.download_path = downloadPath;
     const { error } = await sb.from("images").update(patch).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) return { ok: false, message: why(error.message, error.code) };
   } else {
     const { error } = await sb
       .from("images")
-      .insert({ ...row, preview_path: previewPath, download_path: downloadPath });
-    if (error) throw new Error(error.message);
+      .insert({ ...row, preview_path: previewPath || null, download_path: downloadPath || null });
+    if (error) return { ok: false, message: why(error.message, error.code) };
   }
 
   revalidatePath("/admin");
+  revalidatePath("/admin/subscribers");
   revalidatePath("/freebies");
   revalidatePath("/");
+  revalidatePath(`/p/${slug}`);
+
+  return {
+    ok: true,
+    message: id
+      ? "Saved. The page on the site is up to date."
+      : `Saved. ${title} is in the list, and ${row.is_published ? "live on the site" : "hidden until it is published"}.`,
+  };
 }
 
-export async function toggleImage(formData: FormData) {
-  const sb = await requireAdmin();
-  const { error } = await sb
+export async function toggleImage(
+  _prev: ActionResult,
+  formData: FormData,
+) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const next = bool(formData, "next");
+  const { error } = await admin.sb
     .from("images")
-    .update({ is_published: bool(formData, "next") })
+    .update({ is_published: next })
     .eq("id", str(formData, "id"));
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, message: why(error.message, error.code) };
+
   revalidatePath("/admin");
   revalidatePath("/freebies");
   revalidatePath("/");
+  return { ok: true, message: next ? "Published. It is on the site now." : "Hidden. It is off the site." };
 }
 
-export async function deleteImage(formData: FormData) {
-  const sb = await requireAdmin();
-  const { error } = await sb.from("images").delete().eq("id", str(formData, "id"));
-  if (error) throw new Error(error.message);
+export async function deleteImage(
+  _prev: ActionResult,
+  formData: FormData,
+) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const { error } = await admin.sb.from("images").delete().eq("id", str(formData, "id"));
+  if (error) return { ok: false, message: why(error.message, error.code) };
+
   revalidatePath("/admin");
   revalidatePath("/freebies");
+  revalidatePath("/");
+  return { ok: true, message: "Deleted. That row is gone from the table." };
 }
 
 /* ── picks ────────────────────────────────────────────────────────────── */
 
-export async function savePick(formData: FormData) {
-  const sb = await requireAdmin();
+export async function savePick(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const sb = admin.sb;
+
   const id = str(formData, "id");
   const image = str(formData, "pick_upload_path").slice(0, 300);
 
+  const title = str(formData, "title").slice(0, 160);
+  const note = str(formData, "note").slice(0, 400);
   const url = str(formData, "url");
-  if (!/^https:\/\//.test(url)) throw new Error("The link must start with https://");
 
+  if (!title) return { ok: false, message: "A title is needed for the pick." };
+  if (!note) return { ok: false, message: "Write one line about why it is here." };
+  if (!/^https:\/\//.test(url)) {
+    return { ok: false, message: "The shop link has to start with https://" };
+  }
+
+  const slug = slugify(str(formData, "slug") || title);
+  if (slug.length < 2) {
+    return { ok: false, message: "The page address needs at least two letters or numbers." };
+  }
+
+  const category = str(formData, "category");
   const row = {
-    slug: slugify(str(formData, "slug") || str(formData, "title")),
-    title: str(formData, "title").slice(0, 160),
-    note: str(formData, "note").slice(0, 400),
-    category: (str(formData, "category") || "other") as "planner" | "frame" | "supply" | "other",
+    slug,
+    title,
+    note,
+    category: (CATEGORIES.includes(category) ? category : "other") as
+      | "planner"
+      | "frame"
+      | "supply"
+      | "other",
     store: str(formData, "store").slice(0, 80) || "Shop",
     url: url.slice(0, 500),
     is_amazon: bool(formData, "is_amazon"),
     is_published: bool(formData, "is_published"),
     sort_order: num(formData, "sort_order"),
   };
-  if (!row.slug || !row.title || !row.note) {
-    throw new Error("A title, a note and a link are required.");
-  }
 
   if (id) {
     const patch: Partial<PickRow> = { ...row };
     if (image) patch.image_path = image;
     const { error } = await sb.from("picks").update(patch).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) return { ok: false, message: why(error.message, error.code) };
   } else {
-    const { error } = await sb.from("picks").insert({ ...row, image_path: image });
-    if (error) throw new Error(error.message);
+    const { error } = await sb.from("picks").insert({ ...row, image_path: image || null });
+    if (error) return { ok: false, message: why(error.message, error.code) };
   }
 
   revalidatePath("/admin");
   revalidatePath("/picks");
+  return { ok: true, message: id ? "Saved. The picks page is up to date." : "Saved. The pick is in the list." };
 }
 
-export async function togglePick(formData: FormData) {
-  const sb = await requireAdmin();
-  const { error } = await sb
+export async function togglePick(
+  _prev: ActionResult,
+  formData: FormData,
+) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const next = bool(formData, "next");
+  const { error } = await admin.sb
     .from("picks")
-    .update({ is_published: bool(formData, "next") })
+    .update({ is_published: next })
     .eq("id", str(formData, "id"));
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, message: why(error.message, error.code) };
+
   revalidatePath("/admin");
   revalidatePath("/picks");
+  return { ok: true, message: next ? "Published on the picks page." : "Hidden from the picks page." };
 }
 
-export async function deletePick(formData: FormData) {
-  const sb = await requireAdmin();
-  const { error } = await sb.from("picks").delete().eq("id", str(formData, "id"));
-  if (error) throw new Error(error.message);
+export async function deletePick(
+  _prev: ActionResult,
+  formData: FormData,
+) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const { error } = await admin.sb.from("picks").delete().eq("id", str(formData, "id"));
+  if (error) return { ok: false, message: why(error.message, error.code) };
+
   revalidatePath("/admin");
   revalidatePath("/picks");
+  return { ok: true, message: "Deleted." };
 }
 
 /* ── subscribers ──────────────────────────────────────────────────────── */
 
-export async function deleteSubscriber(formData: FormData) {
-  const sb = await requireAdmin();
-  const { error } = await sb.from("subscribers").delete().eq("id", str(formData, "id"));
-  if (error) throw new Error(error.message);
+export async function deleteSubscriber(
+  _prev: ActionResult,
+  formData: FormData,
+) {
+  const admin = await requireAdmin();
+  if (!admin.ok) return { ok: false, message: admin.message };
+  const { error } = await admin.sb.from("subscribers").delete().eq("id", str(formData, "id"));
+  if (error) return { ok: false, message: why(error.message, error.code) };
+
   revalidatePath("/admin/subscribers");
+  return { ok: true, message: "Removed from the list." };
 }
 
 /* ── the password ─────────────────────────────────────────────────────── */

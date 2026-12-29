@@ -33,15 +33,15 @@ export function CopyField({
   }
 
   return (
-    <div className="mt-3">
+    <div className="mt-3 first:mt-0">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="font-heading text-[11px] tracking-[0.06em] text-ink/70">
+        <label htmlFor={id} className="font-heading text-[12px] tracking-[0.04em] text-ink/65">
           {label}
         </label>
         <button
           type="button"
           onClick={copy}
-          className="min-h-8 rounded-full border border-ink/20 px-2.5 text-[10.5px]"
+          className="min-h-8 rounded-full border border-[color:var(--line)] bg-card px-3 font-heading text-[11.5px] text-ink/75"
         >
           {state === "done" ? "Copied" : state === "failed" ? "Select it by hand" : "Copy"}
         </button>
@@ -53,11 +53,11 @@ export function CopyField({
         value={value}
         dir={mono ? "ltr" : undefined}
         onFocus={(event) => event.currentTarget.select()}
-        className={`mt-1 w-full resize-y rounded-lg border border-ink/15 bg-paper px-3 py-2 text-[13px] leading-relaxed focus:border-red focus:outline-none ${
+        className={`mt-1.5 w-full resize-y rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 py-2.5 text-[13.5px] leading-relaxed focus:border-red focus:outline-none ${
           mono ? "text-left [font-family:ui-monospace,monospace]" : ""
         }`}
       />
-      <p className="text-[10px] text-ink/50">{value.length} characters</p>
+      <p className="mt-1 text-[11px] text-ink/45">{value.length} characters</p>
     </div>
   );
 }

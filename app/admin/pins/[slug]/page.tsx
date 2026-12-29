@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentAdmin, supabaseAuth } from "@/lib/supabase-auth";
-import { AdminNav, Notice, Panel, Shell } from "@/components/admin/ui";
+import { AdminNav, Head, Notice, Panel, Shell } from "@/components/admin/ui";
 import { CopyField } from "@/components/admin/copy-field";
 import { pinKit } from "@/lib/pin-kit";
 import { publicAssetUrl } from "@/lib/studio";
@@ -22,9 +22,9 @@ export default async function PinKitPage({ params }: Params) {
   if (!user) {
     return (
       <Shell>
-        <Notice>
+        <Notice tone="warn">
           Sign in to see the Pin Kit.{" "}
-          <Link href="/admin" className="underline decoration-ink/30">
+          <Link href="/admin" className="ink-link">
             Go to the panel
           </Link>
         </Notice>
@@ -61,25 +61,25 @@ export default async function PinKitPage({ params }: Params) {
 
   return (
     <Shell wide>
-      <p className="font-heading text-[11px] tracking-[0.22em] text-red">Pin Kit</p>
-      <h1 className="mt-1 font-heading text-[24px]">{data.title}</h1>
-      <p className="mt-1 text-[12.5px] text-ink/65">
-        Everything one pin needs, ready to copy. Nothing here carries a dash.
-      </p>
+      <Head
+        label="Pin Kit"
+        title={data.title}
+        note="Everything one pin needs, ready to copy. Nothing here carries a dash."
+      />
 
       <AdminNav active="" />
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,180px)_1fr]">
+      <div className="mt-6 grid gap-5 sm:grid-cols-[minmax(0,200px)_1fr]">
         <div>
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt={kit.alt} className="w-full rounded-lg border border-ink/10" />
+            <img src={preview} alt={kit.alt} className="w-full rounded-[16px] ring-1 ring-[color:var(--line-soft)]" />
           ) : (
-            <p className="rounded-lg border border-ink/15 p-3 text-[11.5px] text-ink/60">
+            <p className="rounded-[16px] bg-mist p-3 text-[12px] text-ink/60">
               This piece has no preview image yet.
             </p>
           )}
-          <p className="mt-2 text-[10.5px] leading-relaxed text-ink/60">{kit.note}</p>
+          <p className="mt-2 text-[11.5px] leading-relaxed text-ink/55">{kit.note}</p>
         </div>
 
         <div className="min-w-0">

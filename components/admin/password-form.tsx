@@ -9,9 +9,9 @@ export function PasswordForm() {
   const [result, action, pending] = useActionState(changePassword, EMPTY);
 
   return (
-    <form action={action} className="mt-4 max-w-sm space-y-3">
+    <form action={action} className="max-w-sm space-y-3">
       <div>
-        <label htmlFor="current" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
+        <label htmlFor="current" className="block font-heading text-[12px] tracking-[0.04em] text-ink/65">
           Current password
         </label>
         <input
@@ -20,11 +20,11 @@ export function PasswordForm() {
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1 min-h-11 w-full rounded-lg border border-ink/20 bg-paper px-3 text-[15px] focus:border-red focus:outline-none"
+          className="mt-1.5 min-h-11 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor="next" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
+        <label htmlFor="next" className="block font-heading text-[12px] tracking-[0.04em] text-ink/65">
           New password (at least 8 characters)
         </label>
         <input
@@ -34,11 +34,11 @@ export function PasswordForm() {
           required
           minLength={8}
           autoComplete="new-password"
-          className="mt-1 min-h-11 w-full rounded-lg border border-ink/20 bg-paper px-3 text-[15px] focus:border-red focus:outline-none"
+          className="mt-1.5 min-h-11 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor="again" className="block font-heading text-[11px] tracking-[0.08em] text-ink/70">
+        <label htmlFor="again" className="block font-heading text-[12px] tracking-[0.04em] text-ink/65">
           The new password again
         </label>
         <input
@@ -48,7 +48,7 @@ export function PasswordForm() {
           required
           minLength={8}
           autoComplete="new-password"
-          className="mt-1 min-h-11 w-full rounded-lg border border-ink/20 bg-paper px-3 text-[15px] focus:border-red focus:outline-none"
+          className="mt-1.5 min-h-11 w-full rounded-[14px] border border-[color:var(--line)] bg-card px-3.5 text-[15px] focus:border-red focus:outline-none"
         />
       </div>
       {result.message && (
@@ -59,7 +59,7 @@ export function PasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 w-full rounded-full bg-ink font-heading text-[12px] tracking-[0.04em] text-paper disabled:opacity-50"
+        className="btn btn-ink w-full disabled:opacity-50"
       >
         {pending ? "Changing…" : "Change password"}
       </button>
