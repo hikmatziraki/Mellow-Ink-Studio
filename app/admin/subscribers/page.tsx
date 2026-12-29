@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { currentAdmin, supabaseAuth } from "@/lib/supabase-auth";
-import { AdminNav, Head, Notice, Panel, Shell } from "@/components/admin/ui";
+import { AdminNav, Fold, Head, Notice, Panel, Shell } from "@/components/admin/ui";
 import { AdminForm } from "@/components/admin/admin-form";
 import { kabulMoment } from "@/lib/admin-stats";
 import { deleteSubscriber } from "../actions";
@@ -76,31 +76,63 @@ export default async function SubscribersPage() {
         {list.length === 0 ? (
           <p className="text-[13.5px] text-ink/60">Nobody has signed up yet.</p>
         ) : (
-          <ul>
-            {list.map((sub) => (
-              <li
-                key={sub.id}
-                className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--line-soft)] py-3 last:border-0"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-[14px]">{sub.email}</p>
-                  <p className="mt-0.5 text-[11.5px] text-ink/50">
-                    {kabulMoment(sub.created_at)}
-                    {sub.source ? ` · ${sub.source}` : ""}
-                  </p>
-                </div>
-                <AdminForm
-                  action={deleteSubscriber}
-                  submit="Delete"
-                  pendingLabel="…"
-                  variant="danger"
-                  bar="inline"
-                  hidden={{ id: sub.id }}
-                  confirm={`Delete ${sub.email} from the list?`}
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul>
+              {list.slice(0, 5).map((sub) => (
+                <li
+                  key={sub.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--line-soft)] py-3 last:border-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px]">{sub.email}</p>
+                    <p className="mt-0.5 text-[11.5px] text-ink/50">
+                      {kabulMoment(sub.created_at)}
+                      {sub.source ? ` · ${sub.source}` : ""}
+                    </p>
+                  </div>
+                  <AdminForm
+                    action={deleteSubscriber}
+                    submit="Delete"
+                    pendingLabel="…"
+                    variant="danger"
+                    bar="inline"
+                    hidden={{ id: sub.id }}
+                    confirm={`Delete ${sub.email} from the list?`}
+                  />
+                </li>
+              ))}
+            </ul>
+
+            {list.length > 5 && (
+              <Fold title={`Show the other ${list.length - 5}`}>
+                <ul>
+                  {list.slice(5).map((sub) => (
+                    <li
+                      key={sub.id}
+                      className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--line-soft)] py-3 last:border-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px]">{sub.email}</p>
+                        <p className="mt-0.5 text-[11.5px] text-ink/50">
+                          {kabulMoment(sub.created_at)}
+                          {sub.source ? ` · ${sub.source}` : ""}
+                        </p>
+                      </div>
+                      <AdminForm
+                        action={deleteSubscriber}
+                        submit="Delete"
+                        pendingLabel="…"
+                        variant="danger"
+                        bar="inline"
+                        hidden={{ id: sub.id }}
+                        confirm={`Delete ${sub.email} from the list?`}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
+            )}
+          </>
         )}
       </Panel>
     </Shell>

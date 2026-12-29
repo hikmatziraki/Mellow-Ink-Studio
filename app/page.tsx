@@ -24,7 +24,7 @@ export default async function HomePage() {
     <>
       {/* the band: what this is, the one thing to click, and the card itself */}
       <section className="wrap pt-4 sm:pt-7">
-        <div className="band grid items-center gap-8 sm:grid-cols-[1.02fr_0.98fr] sm:gap-12">
+        <div className="band grid grid-cols-1 items-center gap-8 sm:grid-cols-[1.02fr_0.98fr] sm:gap-12">
           <div className="text-center sm:text-left">
             <p className="type-label">A small illustration studio</p>
 
@@ -60,7 +60,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6">
+          <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             {collections.map((collection) => {
               const pieces = imagesIn(collection, images);
               return (

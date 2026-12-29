@@ -69,7 +69,7 @@ export default async function PinKitPage({ params }: Params) {
 
       <AdminNav active="" />
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-[minmax(0,200px)_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,200px)_1fr]">
         <div>
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element

@@ -9,6 +9,7 @@ import {
   Checkbox,
   Extra,
   Field,
+  Fold,
   Head,
   How,
   ItemList,
@@ -123,14 +124,14 @@ export default async function AdminPage() {
   const last7 = last14.slice(-7);
   const sum = totals(rows);
   const todayBucket = last14.find((day) => day.key === today);
-  const top = pageRows(rows).slice(0, 8);
-  const sources = sourceRows(rows).slice(0, 6);
-  const countries = countryRows(rows);
-  const devices = deviceRows(rows);
-  const browsers = browserRows(rows);
+  const top = pageRows(rows).slice(0, 5);
+  const sources = sourceRows(rows).slice(0, 5);
+  const countries = countryRows(rows).slice(0, 5);
+  const devices = deviceRows(rows).slice(0, 4);
+  const browsers = browserRows(rows).slice(0, 4);
   // Every visit as it was written down, the newest first. Old rows say Not
   // recorded because those fields were not being kept when they arrived.
-  const visits = rows.filter((row) => row.type === "page_view").slice(0, 10);
+  const visits = rows.filter((row) => row.type === "page_view").slice(0, 5);
   // A page view is recorded by path, a download by piece. Only a piece has a Pin Kit.
   const pieceSlugs = new Set(((images ?? []) as ArtworkImage[]).map((item) => item.slug));
   const ceiling = peak(last14);
@@ -165,7 +166,7 @@ export default async function AdminPage() {
       )}
 
       {/* ── the numbers, in Kabul time ────────────────────────────────── */}
-      <section className="section-gap">
+      <section className="section-gap min-w-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="type-h2">Numbers</h2>
           <p className="text-[12px] text-ink/50">
@@ -185,7 +186,7 @@ export default async function AdminPage() {
           />
         </div>
 
-        <div className="panel mt-3">
+        <div className="panel mt-3 min-w-0">
           <div className="flex items-end justify-between gap-1">
             {last14.map((day) => {
               const height = Math.max(
@@ -207,96 +208,80 @@ export default async function AdminPage() {
           <p className="mt-3 text-[11.5px] text-ink/50">The last 14 days. Today is red.</p>
         </div>
 
-        <How title="How these numbers are counted">
-          <p>
-            Everything on this page is counted from the visits themselves. No number is filled in to
-            make the studio look busier, and no source is guessed: a visit with no trail is called
-            Direct, and a visit from before a field was being kept says Not recorded.
-          </p>
-          <p>
-            Country comes from the network the visit arrived on, before the page loads, and only the
-            two letter code is kept. The address itself is never stored, so the panel can say where a
-            reader is without keeping anything that points at who they are. A visit through a VPN
-            shows the country of that network, not the country the reader is sitting in.
-          </p>
-          <p>
-            The device and the browser are both read from the browser&apos;s own name for itself.
-          </p>
-        </How>
-
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          <div className="panel px-4 py-4 sm:px-5">
-            <Sub title="The last seven days" />
-            <Rows head={["Day", "Views", "Downloads", "Clicks", "Signups"]}>
-              {[...last7].reverse().map((day) => (
-                <Row key={day.key}>
-                  <td className="py-2 pr-4">{day.label}</td>
-                  <td className="py-2 pr-4 tabular-nums">{day.views}</td>
-                  <td className="py-2 pr-4 tabular-nums">{day.downloads}</td>
-                  <td className="py-2 pr-4 tabular-nums">{day.clicks}</td>
-                  <td className="py-2 tabular-nums">{day.signups}</td>
-                </Row>
-              ))}
-            </Rows>
-          </div>
-
-          <div className="panel px-4 py-4 sm:px-5">
-            <Sub
-              title="Where the page views came from"
-              note="A link with a tag is named by its tag, otherwise the browser says which site sent the reader, otherwise it is Direct. An app that hides where a link came from, WhatsApp among them, also lands in Direct."
-            />
-            <ShareList rows={sources} total={sum.views} empty="No visits recorded yet." />
-          </div>
-
-          <div className="panel px-4 py-4 sm:px-5">
-            <Sub title="Which country they are in" />
-            <ShareList
-              rows={countries.slice(0, 8)}
-              total={sum.views}
-              empty="No visits recorded yet."
-            />
-          </div>
-
-          <div className="panel px-4 py-4 sm:px-5">
-            <Sub title="What they read it on" />
-            <ShareList rows={devices.slice(0, 6)} total={sum.views} empty="No visits recorded yet." />
-            <p className="mt-4 font-heading text-[11.5px] tracking-[0.08em] text-ink/45">
-              Browser
+        <div className="mt-3">
+          <How title="How these numbers are counted">
+            <p>
+              Everything on this page is counted from the visits themselves. No number is filled in
+              to make the studio look busier, and no source is guessed: a visit with no trail is
+              called Direct, and a visit from before a field was being kept says Not recorded.
             </p>
-            <ShareList rows={browsers.slice(0, 6)} total={sum.views} empty="No visits recorded yet." />
+            <p>
+              Country comes from the network the visit arrived on, before the page loads, and only
+              the two letter code is kept. The address itself is never stored, so the panel can say
+              where a reader is without keeping anything that points at who they are. A visit through
+              a VPN shows the country of that network, not the country the reader is sitting in.
+            </p>
+            <p>The device and the browser are both read from the browser&apos;s own name for itself.</p>
+          </How>
+        </div>
+
+        <div className="panel mt-3 min-w-0">
+          <Sub
+            title="Where the page views came from"
+            note="A link with a tag is named by its tag, otherwise the browser says which site sent the reader, otherwise it is Direct. An app that hides where a link came from, WhatsApp among them, also lands in Direct."
+          />
+          <ShareList rows={sources} total={sum.views} empty="No visits recorded yet." />
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="panel min-w-0">
+            <Sub title="Which country they are in" />
+            <ShareList rows={countries} total={sum.views} empty="No visits recorded yet." />
+          </div>
+
+          <div className="panel min-w-0">
+            <Sub title="What they read it on" />
+            <ShareList rows={devices} total={sum.views} empty="No visits recorded yet." />
+            <p className="mt-4 font-heading text-[11.5px] tracking-[0.08em] text-ink/45">Browser</p>
+            <ShareList rows={browsers} total={sum.views} empty="No visits recorded yet." />
           </div>
         </div>
 
-        <div className="panel mt-3">
-          <Sub
-            title="The last visits, one line each"
-            note="Each visit exactly as it was written down. A visit from before a field was being kept says Not recorded. Nothing here is filled in afterwards."
-          />
-          {visits.length === 0 ? (
-            <p className="py-2 text-[13px] text-ink/55">No visits recorded yet.</p>
-          ) : (
-            <Rows head={["When", "Page", "Came from", "Country", "Device", "Browser"]}>
-              {visits.map((visit: (typeof rows)[number], index: number) => (
-                <Row key={`${visit.created_at}-${index}`}>
-                  <td className="py-2 pr-4 whitespace-nowrap">{kabulMoment(visit.created_at)}</td>
-                  <td className="py-2 pr-4">{visit.path || visit.slug || "/"}</td>
-                  <td className="py-2 pr-4">{sourceLabel(visit)}</td>
-                  <td className="py-2 pr-4">{countryLabel(visit.country)}</td>
-                  <td className="py-2 pr-4">{visit.device?.trim() || NOT_RECORDED}</td>
-                  <td className="py-2">{visit.browser?.trim() || NOT_RECORDED}</td>
-                </Row>
-              ))}
-            </Rows>
-          )}
-        </div>
+        <Fold title="The last seven days">
+          <Rows head={["Day", "Views", "Downloads", "Clicks", "Signups"]}>
+            {[...last7].reverse().map((day) => (
+              <Row key={day.key}>
+                <td className="py-2 pr-4 whitespace-nowrap">{day.label}</td>
+                <td className="py-2 pr-4 tabular-nums">{day.views}</td>
+                <td className="py-2 pr-4 tabular-nums">{day.downloads}</td>
+                <td className="py-2 pr-4 tabular-nums">{day.clicks}</td>
+                <td className="py-2 tabular-nums">{day.signups}</td>
+              </Row>
+            ))}
+          </Rows>
+        </Fold>
+
+        <Fold title="The last visits" note="the newest five">
+          <Rows head={["When", "Page", "Came from", "Country", "Device", "Browser"]}>
+            {visits.map((visit, index) => (
+              <Row key={`${visit.created_at}-${index}`}>
+                <td className="py-2 pr-4 whitespace-nowrap">{kabulMoment(visit.created_at)}</td>
+                <td className="py-2 pr-4 break-all">{visit.path || visit.slug || "/"}</td>
+                <td className="py-2 pr-4">{sourceLabel(visit)}</td>
+                <td className="py-2 pr-4">{countryLabel(visit.country)}</td>
+                <td className="py-2 pr-4">{visit.device?.trim() || NOT_RECORDED}</td>
+                <td className="py-2">{visit.browser?.trim() || NOT_RECORDED}</td>
+              </Row>
+            ))}
+          </Rows>
+        </Fold>
 
         {top.length > 0 && (
-          <div className="panel mt-3">
-            <Sub title="The pages that were opened" />
+          <Fold title="The pages that were opened" note="the busiest five">
             <Rows head={["Page", "Views", "Downloads", "Clicks"]}>
               {top.map((row) => (
                 <Row key={row.slug}>
-                  <td className="py-2 pr-4">
+                  <td className="py-2 pr-4 break-all">
                     {pieceSlugs.has(row.slug) ? (
                       <Link href={`/admin/pins/${row.slug}`} className="ink-link">
                         {row.slug}
@@ -311,7 +296,7 @@ export default async function AdminPage() {
                 </Row>
               ))}
             </Rows>
-          </div>
+          </Fold>
         )}
       </section>
 

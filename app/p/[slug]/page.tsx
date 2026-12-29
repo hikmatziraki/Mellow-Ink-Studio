@@ -97,7 +97,7 @@ export default async function PiecePage({ params }: Params) {
       </nav>
 
       {/* the piece: a plate on its mount, and everything you can do with it */}
-      <div className="panel mt-4 grid gap-6 sm:gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
+      <div className="panel mt-4 grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
         <div className="rounded-[var(--radius-block)] bg-card p-3 shadow-[var(--shadow-panel)] sm:p-4">
           <ArtPlate image={image} ratio="4/5" priority />
         </div>

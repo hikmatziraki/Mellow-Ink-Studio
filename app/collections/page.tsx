@@ -23,7 +23,7 @@ export default async function CollectionsPage() {
       </p>
 
       <div className="panel mt-[var(--gap-block)]">
-      <ul className="grid gap-6 sm:grid-cols-2 sm:gap-8">
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
         {collections.map((collection) => {
           const cover = coverFor(collection, images);
           const count = imagesIn(collection, images).length;

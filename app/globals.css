@@ -30,7 +30,7 @@
   --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* one radius, one padding, one rhythm: every block on the site agrees */
-  --radius-block: 22px;
+  --radius-block: 14px;
   --radius-tile: var(--radius-block);
   --radius-panel: var(--radius-block);
   --radius-band: var(--radius-block);
