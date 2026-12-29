@@ -9,8 +9,18 @@ everywhere; anon can only read published rows.
 | --- | --- | --- |
 | `images` | one row per printable: title, description, `study` (which drawing), `preview_path`, `download_path`, `position`, `is_published` | `/admin` |
 | `picks` | things the studio actually uses, with an outbound link and an `is_amazon` flag | `/admin` |
-| `events` | downloads, outbound clicks, page views, signups | `/api/track` |
+| `events` | downloads, outbound clicks, page views, signups, plus where each one came from (`path`, `referrer_host`, `utm_source`, `utm_medium`), the country code the network reported, and the device and browser the request declared | `/api/track` |
 | `subscribers` | emails from the one-a-month slip, with a consent flag | `/api/subscribe` |
+
+Two checks in this table were written by the first build and still stand: `country` is at
+most two letters, and `device` is one of `mobile`, `tablet`, `desktop`, in lower case. Code
+writes to the table in the words the check allows and makes them pretty only when printing
+them. `events_meta_check` keeps `meta` under 2 KB.
+
+Columns added for the panel after the first build: `path`, `referrer_host`,
+`utm_source`, `utm_medium`, `utm_campaign`, `country`, `device`, `browser`. Every one of
+them may be null, and the panel prints `Not recorded` when it is, rather than filling the
+gap with a guess.
 
 `collections`, `freebies`, `products` and `redirects` still exist from the first
 build. The site no longer reads `freebies` or `products` — everything is free
@@ -33,3 +43,31 @@ This project is changed through the Supabase connector (`create_migration` /
 `execute_query`), which runs the SQL and records a migration. There is no local
 `supabase` CLI in this workspace, so no migration files are checked in; the live
 project is the source of truth and this file is the map to it.
+
+## A copy before a big change
+
+Before the site was restyled, every table was copied inside the same project, into
+the schema `backups`, one table per copy:
+
+```
+backups.snapshot_20261228_images
+backups.snapshot_20261228_collections
+backups.snapshot_20261228_picks
+backups.snapshot_20261228_settings
+backups.snapshot_20261228_redirects
+backups.snapshot_20261228_subscribers
+backups.snapshot_20261228_freebies
+backups.snapshot_20261228_products
+backups.snapshot_20261228_events
+```
+
+Each copy holds the same rows as its live table at the moment it was taken, and
+the counts were read back after the copy to prove it. A copy is read only until it
+is used: to put one row back, read it out of the copy and write it into the live
+table. Putting a whole table back means replacing the live rows with the ones in
+the copy, which is a deliberate act, not a button.
+
+What this copy does not cover: the files in `public/` (they live in this
+repository, so every commit is their copy), and the storage bucket. The panel's
+own backup button (`/admin` → Backup) writes the same tables as one JSON file
+whenever the studio wants a copy it can keep on a disk.

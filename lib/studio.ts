@@ -14,6 +14,14 @@ import type { Pick } from "@/lib/database.types";
 
 export type ImageKind = "free" | "paid" | "affiliate";
 
+// Where a file lives, and how a link asks for it. These three live in their own
+// file so the plain checks can import them without a database client.
+export {
+  downloadFileName,
+  publicAssetUrl,
+  publicDownloadUrl,
+} from "@/lib/download";
+
 export type ArtworkImage = {
   id: string;
   slug: string;
@@ -57,7 +65,7 @@ const seedImages: ArtworkImage[] = (
       slug: "january-2027",
       title: "January 2027",
       description:
-        "The first sheet of the year, ruled by hand. A4 and US Letter in one file — print at 100%.",
+        "The first sheet of the year, ruled by hand. A4 and US Letter in one file. Print at 100%.",
       alt_text: "An undated January 2027 calendar page ruled in fine ink lines, weekends in red",
       tags: ["calendar", "printable", "year"],
       preview_path: "/previews/january-2027.png",
@@ -69,8 +77,8 @@ const seedImages: ArtworkImage[] = (
     {
       slug: "sleeping-cat-tracker",
       title: "Sleeping cat tracker",
-      description: "One line for every day you kept it. Thirty-one days, undated, so any month works.",
-      alt_text: "A habit tracker sheet of thirty-one ruled lines with a small sleeping cat",
+      description: "One line for every day you kept it. 31 days, undated, so any month works.",
+      alt_text: "A habit tracker sheet with 31 ruled lines and a small sleeping cat",
       tags: ["tracker", "habits", "cat"],
       preview_path: "/previews/sleeping-cat-tracker.png",
       preview_small_path: null,
@@ -95,7 +103,7 @@ const seedImages: ArtworkImage[] = (
       title: "Slow Days: three prints",
       description:
         "Three pages to hang: the cat, a cup, and one long breath. Print them at home, or take the file to a shop.",
-      alt_text: "Three line-art prints: a sleeping cat, a cup and one long wavy line",
+      alt_text: "Three line drawings: a sleeping cat, a cup and one long wavy line",
       tags: ["prints", "cat", "set"],
       preview_path: "/previews/slow-days-print-set.png",
       preview_small_path: null,
@@ -143,7 +151,8 @@ const seedImages: ArtworkImage[] = (
 ).map((seed) => ({
   ...seed,
   id: `seed-img-${seed.position}`,
-  collection_id: null,
+  // the two sets: everything printed is Paper, the two wallpapers are Screens
+  collection_id: seed.study === "wallpaper" ? "seed-col-2" : "seed-col-1",
   type: "free" as ImageKind,
   button_url: null,
   price_label: null,
@@ -155,7 +164,8 @@ const seedCollections: Collection[] = [
     id: "seed-col-1",
     slug: "paper",
     title: "Paper",
-    description: "Calendars and trackers, one page a month.",
+    description:
+      "Five pages to print: a calendar, a tracker, a weekly planner, three prints and a sheet of stickers.",
     cover_image_id: "seed-img-1",
     position: 1,
   },
@@ -163,7 +173,7 @@ const seedCollections: Collection[] = [
     id: "seed-col-2",
     slug: "screens",
     title: "Screens",
-    description: "The same line, for a phone and a desk.",
+    description: "Two wallpapers, one for a phone and one for a desk. Save the file, set it as wallpaper.",
     cover_image_id: "seed-img-6",
     position: 2,
   },
@@ -286,30 +296,4 @@ export function coverFor(collection: Collection, images: ArtworkImage[]) {
 
 export function imagesIn(collection: Collection, images: ArtworkImage[]) {
   return images.filter((i) => i.collection_id === collection.id);
-}
-
-/**
- * A file path from the database or a seed. Anything starting with a slash is
- * served by this site from public/; anything else is an object in the
- * Supabase `public` bucket.
- */
-export function publicAssetUrl(path: string | null): string | null {
-  if (!path) return null;
-  if (path.startsWith("/")) return path;
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base) return null;
-  return `${base}/storage/v1/object/public/public/${path.replace(/^\/+/, "")}`;
-}
-
-/** What to tell somebody about the file they are about to take. */
-export function fileNote(study: Study): string {
-  if (study === "wallpaper") return "PNG. Save it to your photos and set it as your wallpaper.";
-  return "PDF for A4 and US Letter, print at 100%. Personal use only, not for resale.";
-}
-
-/** Letters after the dot, for the small "what you get" line. */
-export function fileKind(path: string | null): string {
-  if (!path) return "file";
-  const ext = path.split(".").pop()?.toLowerCase();
-  return ext === "pdf" ? "PDF" : ext === "png" ? "PNG" : "file";
 }

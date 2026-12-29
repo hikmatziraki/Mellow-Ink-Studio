@@ -1,28 +1,23 @@
 import Link from "next/link";
-import { SleepingCat } from "@/components/ink/sleeping-cat";
-import { ArrowMark } from "@/components/ink/marks";
+import { CatMark } from "@/components/ink/marks";
 
 export default function NotFound() {
   return (
-    <div className="wrap flex min-h-[62vh] max-w-lg flex-col items-start justify-center py-16">
-      <p className="type-label">Error 404</p>
+    <div className="wrap flex min-h-[60vh] max-w-lg flex-col items-start justify-center py-16">
+      <p className="type-label">Page 404</p>
 
-      <SleepingCat className="mt-6 h-24 w-32 rotate-[-2deg] text-ink/75" />
+      <CatMark className="mt-6 h-16 w-24 text-ink/70" />
 
-      <h1 className="type-h1 mt-2">The cat ate this page</h1>
+      <h1 className="type-h1 mt-4">This page is not here</h1>
       <p className="type-body mt-3 max-w-sm">
-        Or it was never here. Either way, there are pages waiting that don&apos;t bite.
+        The cat may have slept on it. Everything the studio makes is free and still up.
       </p>
 
       <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Link href="/freebies" className="btn btn-red">
-          Free pages
-          <ArrowMark className="h-3.5 w-3.5" />
+          See the free pages
         </Link>
-        <Link
-          href="/"
-          className="ink-link font-heading text-[0.68rem] tracking-[0.14em] text-ink/65 uppercase"
-        >
+        <Link href="/" className="ink-link text-ink">
           Back to the desk
         </Link>
       </div>

@@ -1,85 +1,59 @@
 import Link from "next/link";
-import { SITE } from "@/lib/site";
-import { CatMark, WaveDivider } from "./marks";
+import { NAV, SITE } from "@/lib/site";
+import { CatHead } from "./marks";
+
+const SMALL = [
+  { href: "/license", label: "Licence" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-ink/10 pb-16 sm:pb-0">
-      <div className="wrap pt-12">
-        <div className="flex items-start justify-between gap-6">
-          <div className="max-w-xs">
-            <p className="font-heading text-[0.95rem] tracking-[0.12em] uppercase">{SITE.short}</p>
-            <p className="type-meta mt-2">{SITE.tagline}</p>
-            <a
-              href={`mailto:${SITE.email}`}
-              className="ink-link mt-3 inline-block text-[0.85rem] text-ink/70"
-            >
-              {SITE.email}
-            </a>
-          </div>
-          <CatMark className="mt-1 h-6 w-9 shrink-0 text-ink/45" />
+    <footer className="mt-10 border-t border-[color:var(--line-soft)] bg-mist/60">
+      <div className="wrap py-10 sm:py-12">
+        <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
+          <Link href="/" className="flex items-center gap-2.5" aria-label={`${SITE.name}, home`}>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-card">
+              <CatHead className="h-4 w-[15px] shrink-0 text-ink/80" />
+            </span>
+            <span className="font-heading text-[0.95rem] font-medium">{SITE.name}</span>
+          </Link>
+
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-2 gap-y-1">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="type-label rounded-full px-3 py-1.5 transition-colors hover:bg-card hover:text-ink"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-3">
-          <FooterColumn
-            title="Pages"
-            links={[
-              { href: "/freebies", label: "Free pages" },
-              { href: "/picks", label: "Picks" },
-              { href: "/contact", label: "Contact" },
-            ]}
-          />
-          <FooterColumn
-            title="Studio"
-            links={[
-              { href: "/about", label: "The studio" },
-              { href: "/license", label: "Licence" },
-              { href: "/privacy", label: "Privacy" },
-            ]}
-          />
-          <FooterColumn
-            title="Small print"
-            links={[
-              { href: "/privacy", label: "Privacy" },
-              { href: "/affiliate-disclosure", label: "Affiliate disclosure" },
-            ]}
-          />
-        </div>
-
-        <WaveDivider className="mt-10 h-2.5 w-full text-ink/15" />
-
-        <div className="flex flex-col gap-1 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.74rem] text-ink/70">
+        <div className="mt-8 flex flex-col gap-3 border-t border-[color:var(--line-soft)] pt-6 text-[0.85rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
             © {new Date().getFullYear()} {SITE.name}. Drawn by one pair of hands.
           </p>
-          <p className="text-[0.74rem] text-ink/70">
-            As an Amazon Associate I earn from qualifying purchases.
+          <p className="flex flex-wrap gap-x-5 gap-y-1">
+            {SMALL.map((l) => (
+              <Link key={l.href} href={l.href} className="transition-colors hover:text-ink">
+                {l.label}
+              </Link>
+            ))}
+            <a
+              href={SITE.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-ink"
+            >
+              Instagram
+            </a>
           </p>
         </div>
       </div>
     </footer>
-  );
-}
-
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: { href: string; label: string }[];
-}) {
-  return (
-    <nav aria-label={title}>
-      <p className="type-label">{title}</p>
-      <ul className="mt-3 space-y-2">
-        {links.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="text-[0.86rem] text-ink/65 transition-colors hover:text-red">
-              {l.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

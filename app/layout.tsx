@@ -3,16 +3,15 @@ import type { Metadata, Viewport } from "next";
 // Self-hosted brand fonts — no Google Fonts request, no layout shift.
 import "@fontsource/jost/latin-400.css";
 import "@fontsource/jost/latin-500.css";
-import "@fontsource/jost/latin-600.css";
-import "@fontsource/zen-kaku-gothic-new/latin-400.css";
-import "@fontsource/zen-kaku-gothic-new/latin-500.css";
-import "@fontsource/zen-kaku-gothic-new/latin-700.css";
+import "@fontsource/nunito-sans/latin-400.css";
+import "@fontsource/nunito-sans/latin-600.css";
 
 import "./globals.css";
 import { SiteHeader } from "@/components/ink/site-header";
 import { SiteFooter } from "@/components/ink/site-footer";
 import { MobileTabBar } from "@/components/ink/mobile-tabbar";
 import { PageView } from "@/components/ink/page-view";
+import { SiteFooterSlot, SiteHeaderSlot } from "@/components/ink/site-chrome";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · MellowInk Studio",
   },
   description:
-    "Free printables and wallpapers from a one-person illustration studio: calendars, trackers, planners, prints and sticker sheets. A sleeping cat, a sheet of paper, and no rush at all.",
+    "Free printables and wallpapers from a small illustration studio: calendars, trackers, planners, prints and sticker sheets. A sleeping cat, a sheet of paper, and no rush at all.",
   openGraph: {
     type: "website",
     siteName: "MellowInk Studio",
@@ -37,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF9F5",
+  themeColor: "#ECE2D9",
   width: "device-width",
   initialScale: 1,
 };
@@ -53,11 +52,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <PageView />
-        <SiteHeader />
-        <main id="main" className="pb-16 sm:pb-0">
-          {children}
-        </main>
-        <SiteFooter />
+        <div className="site-frame">
+          <SiteHeaderSlot>
+            <SiteHeader />
+          </SiteHeaderSlot>
+          <main id="main" className="pb-24 sm:pb-6">
+            {children}
+          </main>
+          <SiteFooterSlot>
+            <SiteFooter />
+          </SiteFooterSlot>
+        </div>
         <MobileTabBar />
       </body>
     </html>

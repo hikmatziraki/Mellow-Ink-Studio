@@ -1,7 +1,45 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { currentAdmin, supabaseAuth } from "@/lib/supabase-auth";
 import { AdminLogin } from "@/components/admin-login";
 import { isSupabaseConfigured } from "@/lib/supabase-browser";
+import { UploadField } from "@/components/admin/upload-field";
+import {
+  AdminNav,
+  Checkbox,
+  Extra,
+  Field,
+  Head,
+  How,
+  ItemList,
+  Notice,
+  Panel,
+  Row,
+  Rows,
+  Select,
+  ShareList,
+  Shell,
+  Stat,
+  Sub,
+} from "@/components/admin/ui";
+import { AdminForm } from "@/components/admin/admin-form";
+import {
+  dailySeries,
+  kabulDay,
+  kabulMoment,
+  pageRows,
+  peak,
+  sourceLabel,
+  sourceRows,
+  totals,
+} from "@/lib/admin-stats";
+import {
+  NOT_RECORDED,
+  browserRows,
+  countryRows,
+  countryLabel,
+  deviceRows,
+} from "@/lib/visitor";
 import {
   signOut,
   saveImage,
@@ -11,32 +49,32 @@ import {
   togglePick,
   deletePick,
 } from "./actions";
-import type { EventRow, Pick } from "@/lib/database.types";
+import type { Pick } from "@/lib/database.types";
 import type { ArtworkImage } from "@/lib/studio";
 
 export const metadata: Metadata = {
-  title: "پنل استودیو",
+  title: "Studio panel",
   robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
 
 const STUDY_LABELS: Record<string, string> = {
-  calendar: "تقویم / برنامه",
-  tracker: "ردیاب عادت",
-  wallpaper: "والپیپر",
-  print: "چاپ هنری",
-  sticker: "برگه استیکر",
+  calendar: "Calendar",
+  tracker: "Habit tracker",
+  wallpaper: "Wallpaper",
+  print: "Print",
+  sticker: "Sticker sheet",
 };
 
 export default async function AdminPage() {
   if (!isSupabaseConfigured()) {
     return (
       <Shell>
-        <Notice>
-          Supabase وصل نیست. <code>NEXT_PUBLIC_SUPABASE_URL</code> و{" "}
-          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> را در <code>.env.local</code> بگذارید و
-          سرور را دوباره راه بیندازید.
+        <Notice tone="warn">
+          Supabase is not connected. Put <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code> and restart the
+          server.
         </Notice>
       </Shell>
     );
@@ -46,430 +84,388 @@ export default async function AdminPage() {
   if (!user) {
     return (
       <Shell>
-        <p className="font-heading text-[11px] tracking-[0.22em] text-red">بخش خصوصی</p>
-        <h1 className="mt-2 font-heading text-[26px]">پنل استودیو</h1>
-        <p className="mt-2 text-[13.5px] text-ink/70">فقط صاحب استودیو میتواند وارد شود.</p>
-        <AdminLogin />
+        <Head label="Private" title="Studio panel" note="Only the studio owner can sign in." />
+        <div className="panel mt-6 px-4 py-5 sm:px-6">
+          <AdminLogin />
+        </div>
       </Shell>
     );
   }
 
   const sb = await supabaseAuth();
-  const [{ data: images }, { data: picks }, { data: events }] = await Promise.all([
+  const [{ data: images }, { data: picks }, eventResult] = await Promise.all([
     sb!.from("images").select("*").order("position", { ascending: true }),
     sb!.from("picks").select("*").order("sort_order", { ascending: true }),
-    sb!.from("events").select("*").order("created_at", { ascending: false }).limit(2000),
+    sb!
+      .from("events")
+      .select("type,slug,path,created_at,referrer_host,utm_source,country,device,browser")
+      .order("created_at", { ascending: false })
+      .limit(5000),
   ]);
 
-  const stats = summarize((events ?? []) as EventRow[]);
+  const events = eventResult.data;
+  const eventsError = eventResult.error?.message ?? null;
+
+  const rows = (events ?? []) as {
+    type: string;
+    slug: string | null;
+    path: string | null;
+    created_at: string;
+    referrer_host: string | null;
+    utm_source: string | null;
+    country: string | null;
+    device: string | null;
+    browser: string | null;
+  }[];
+  const now = new Date();
+  const today = kabulDay(now);
+  const last14 = dailySeries(rows, 14, now);
+  const last7 = last14.slice(-7);
+  const sum = totals(rows);
+  const todayBucket = last14.find((day) => day.key === today);
+  const top = pageRows(rows).slice(0, 8);
+  const sources = sourceRows(rows).slice(0, 6);
+  const countries = countryRows(rows);
+  const devices = deviceRows(rows);
+  const browsers = browserRows(rows);
+  // Every visit as it was written down, the newest first. Old rows say Not
+  // recorded because those fields were not being kept when they arrived.
+  const visits = rows.filter((row) => row.type === "page_view").slice(0, 10);
+  // A page view is recorded by path, a download by piece. Only a piece has a Pin Kit.
+  const pieceSlugs = new Set(((images ?? []) as ArtworkImage[]).map((item) => item.slug));
+  const ceiling = peak(last14);
+  const lastEvent = rows[0]?.created_at ?? null;
 
   return (
     <Shell wide>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-heading text-[11px] tracking-[0.22em] text-red">وارد شدهاید</p>
-          <h1 className="mt-1 font-heading text-[26px]">پنل استودیو</h1>
-          <p className="text-[13px] text-ink/70">{user.email}</p>
-        </div>
-        <form action={signOut}>
-          <button className="min-h-10 rounded-full border border-ink/20 px-4 font-heading text-[11px] tracking-[0.12em]">
-            خروج
-          </button>
-        </form>
-      </div>
+      <Head
+        label="Signed in"
+        title="Studio panel"
+        note={user.email ?? ""}
+        aside={
+          <AdminForm
+            action={signOut}
+            submit="Sign out"
+            pendingLabel="Signing out…"
+            variant="quiet"
+            bar="inline"
+          />
+        }
+      />
 
-      {/* ── آمار ─────────────────────────────────────────────────────── */}
-      <section className="mt-8">
-        <h2 className="font-heading text-[11px] tracking-[0.2em] text-ink/70">دانلودها و کلیکها</h2>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="دانلود" value={stats.downloads} />
-          <Stat label="کلیک بیرونی" value={stats.clicks} />
-          <Stat label="مشترک ایمیل" value={stats.subscribers} />
-          <Stat label="رویداد نگهداشته" value={stats.total} note="۲۰۰۰ مورد آخر" />
+      <AdminNav active="/admin" />
+
+      {eventsError && (
+        <div className="mt-5">
+          <Notice tone="warn">
+            The visits table refused to answer, so the numbers below are empty rather than zero.
+            Nothing was invented to fill the gap. What the database said: <code>{eventsError}</code>
+          </Notice>
         </div>
-        {stats.top.length > 0 && (
-          <table className="mt-4 w-full text-right text-[12.5px]">
-            <thead>
-              <tr className="border-b border-ink/12 text-ink/70">
-                <th className="py-1.5 font-normal">صفحه</th>
-                <th className="py-1.5 font-normal">دانلود</th>
-                <th className="py-1.5 font-normal">کلیک</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.top.slice(0, 8).map((row) => (
-                <tr key={row.slug} className="border-b border-ink/6">
-                  <td className="py-1.5">{row.slug}</td>
-                  <td className="py-1.5 tabular-nums">{row.downloads || "—"}</td>
-                  <td className="py-1.5 tabular-nums">{row.clicks || "—"}</td>
-                </tr>
+      )}
+
+      {/* ── the numbers, in Kabul time ────────────────────────────────── */}
+      <section className="mt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="type-h2">Numbers</h2>
+          <p className="text-[12px] text-ink/50">
+            Kabul time. Today {today}
+            {lastEvent ? `, last event ${kabulMoment(lastEvent)}` : ""}
+          </p>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <Stat label="Page views" value={sum.views} />
+          <Stat label="Downloads" value={sum.downloads} />
+          <Stat label="Outbound clicks" value={sum.clicks} />
+          <Stat
+            label="Today"
+            value={todayBucket ? todayBucket.views + todayBucket.downloads : 0}
+            note="views and downloads"
+          />
+        </div>
+
+        <div className="panel mt-3 px-4 py-4 sm:px-5">
+          <div className="flex items-end justify-between gap-1">
+            {last14.map((day) => {
+              const height = Math.max(
+                2,
+                Math.round(((day.views + day.downloads + day.clicks + day.signups) / ceiling) * 64),
+              );
+              return (
+                <div key={day.key} className="flex flex-1 flex-col items-center gap-1.5">
+                  <span
+                    className={`w-full rounded-full ${day.key === today ? "bg-red" : "bg-ink/20"}`}
+                    style={{ height }}
+                    title={`${day.label}: ${day.views} views, ${day.downloads} downloads, ${day.clicks} clicks`}
+                  />
+                  <span className="text-[9px] text-ink/40">{day.key.slice(-2)}</span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[11.5px] text-ink/50">The last 14 days. Today is red.</p>
+        </div>
+
+        <How title="How these numbers are counted">
+          <p>
+            Everything on this page is counted from the visits themselves. No number is filled in to
+            make the studio look busier, and no source is guessed: a visit with no trail is called
+            Direct, and a visit from before a field was being kept says Not recorded.
+          </p>
+          <p>
+            Country comes from the network the visit arrived on, before the page loads, and only the
+            two letter code is kept. The address itself is never stored, so the panel can say where a
+            reader is without keeping anything that points at who they are. A visit through a VPN
+            shows the country of that network, not the country the reader is sitting in.
+          </p>
+          <p>
+            The device and the browser are both read from the browser&apos;s own name for itself.
+          </p>
+        </How>
+
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          <div className="panel px-4 py-4 sm:px-5">
+            <Sub title="The last seven days" />
+            <Rows head={["Day", "Views", "Downloads", "Clicks", "Signups"]}>
+              {[...last7].reverse().map((day) => (
+                <Row key={day.key}>
+                  <td className="py-2 pr-4">{day.label}</td>
+                  <td className="py-2 pr-4 tabular-nums">{day.views}</td>
+                  <td className="py-2 pr-4 tabular-nums">{day.downloads}</td>
+                  <td className="py-2 pr-4 tabular-nums">{day.clicks}</td>
+                  <td className="py-2 tabular-nums">{day.signups}</td>
+                </Row>
               ))}
-            </tbody>
-          </table>
+            </Rows>
+          </div>
+
+          <div className="panel px-4 py-4 sm:px-5">
+            <Sub
+              title="Where the page views came from"
+              note="A link with a tag is named by its tag, otherwise the browser says which site sent the reader, otherwise it is Direct. An app that hides where a link came from, WhatsApp among them, also lands in Direct."
+            />
+            <ShareList rows={sources} total={sum.views} empty="No visits recorded yet." />
+          </div>
+
+          <div className="panel px-4 py-4 sm:px-5">
+            <Sub title="Which country they are in" />
+            <ShareList
+              rows={countries.slice(0, 8)}
+              total={sum.views}
+              empty="No visits recorded yet."
+            />
+          </div>
+
+          <div className="panel px-4 py-4 sm:px-5">
+            <Sub title="What they read it on" />
+            <ShareList rows={devices.slice(0, 6)} total={sum.views} empty="No visits recorded yet." />
+            <p className="mt-4 font-heading text-[11.5px] tracking-[0.08em] text-ink/45">
+              Browser
+            </p>
+            <ShareList rows={browsers.slice(0, 6)} total={sum.views} empty="No visits recorded yet." />
+          </div>
+        </div>
+
+        <div className="panel mt-3 px-4 py-4 sm:px-5">
+          <Sub
+            title="The last visits, one line each"
+            note="Each visit exactly as it was written down. A visit from before a field was being kept says Not recorded. Nothing here is filled in afterwards."
+          />
+          {visits.length === 0 ? (
+            <p className="py-2 text-[13px] text-ink/55">No visits recorded yet.</p>
+          ) : (
+            <Rows head={["When", "Page", "Came from", "Country", "Device", "Browser"]}>
+              {visits.map((visit: (typeof rows)[number], index: number) => (
+                <Row key={`${visit.created_at}-${index}`}>
+                  <td className="py-2 pr-4 whitespace-nowrap">{kabulMoment(visit.created_at)}</td>
+                  <td className="py-2 pr-4">{visit.path || visit.slug || "/"}</td>
+                  <td className="py-2 pr-4">{sourceLabel(visit)}</td>
+                  <td className="py-2 pr-4">{countryLabel(visit.country)}</td>
+                  <td className="py-2 pr-4">{visit.device?.trim() || NOT_RECORDED}</td>
+                  <td className="py-2">{visit.browser?.trim() || NOT_RECORDED}</td>
+                </Row>
+              ))}
+            </Rows>
+          )}
+        </div>
+
+        {top.length > 0 && (
+          <div className="panel mt-3 px-4 py-4 sm:px-5">
+            <Sub title="The pages that were opened" />
+            <Rows head={["Page", "Views", "Downloads", "Clicks"]}>
+              {top.map((row) => (
+                <Row key={row.slug}>
+                  <td className="py-2 pr-4">
+                    {pieceSlugs.has(row.slug) ? (
+                      <Link href={`/admin/pins/${row.slug}`} className="ink-link">
+                        {row.slug}
+                      </Link>
+                    ) : (
+                      row.slug
+                    )}
+                  </td>
+                  <td className="py-2 pr-4 tabular-nums">{row.views}</td>
+                  <td className="py-2 pr-4 tabular-nums">{row.downloads}</td>
+                  <td className="py-2 tabular-nums">{row.clicks}</td>
+                </Row>
+              ))}
+            </Rows>
+          </div>
         )}
       </section>
 
-      {/* ── صفحهها ───────────────────────────────────────────────────── */}
+      {/* ── pages ─────────────────────────────────────────────────────── */}
       <Panel
-        title="صفحهها"
-        hint="هر صفحهی رایگان یک ردیف در جدول images است. فایل در پوشهی public سایت (public/files) یا در باکِت public آپلود میشود. اگر فایل خالی بماند، دکمهی دانلود روی سایت نمیآید."
+        title="Pages"
+        hint="Every free page is one row in the images table. Send the file from your phone or type the path inside the site. If the file stays empty, the download button does not appear on the site."
       >
         <ItemList
           items={(images ?? []) as ArtworkImage[]}
           toggle={toggleImage}
           remove={deleteImage}
+          action={saveImage}
+          addLabel="Add a page"
+          addHint="A title is enough to start. The address is made from the title if you leave it empty."
+          labelOf={(f) => `${f.title} · ${STUDY_LABELS[f.study] ?? f.study}`}
+          extra={(f) => (
+            <>
+              <Link
+                href={`/admin/pins/${f.slug}`}
+                className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 font-heading text-[12px] text-ink/80"
+              >
+                Pin Kit
+              </Link>
+              <Link
+                href={`/p/${f.slug}`}
+                className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 font-heading text-[12px] text-ink/80"
+              >
+                See the page
+              </Link>
+            </>
+          )}
           renderFields={(f) => (
             <>
-              <Field label="عنوان" name="title" defaultValue={f?.title} required />
+              <Field label="Title" name="title" defaultValue={f?.title} required />
               <Field
-                label="نشانی صفحه (انگلیسی)"
+                label="Page address (English)"
                 name="slug"
                 defaultValue={f?.slug}
                 placeholder="january-2027"
-                required
+                hint="Small letters, numbers and one dash between words."
               />
               <Field
-                label="توضیح یکخطی"
+                label="One line description"
                 name="description"
                 defaultValue={f?.description ?? ""}
                 textarea
               />
               <Field
-                label="متن جایگزین تصویر (برای دسترسپذیری)"
+                label="Image alt text (for screen readers)"
                 name="alt_text"
                 defaultValue={f?.alt_text ?? ""}
+                hint="Between 3 and 200 characters. The title is used if this is empty."
               />
               <Select
-                label="نوع طرح"
+                label="Kind of piece"
                 name="study"
                 defaultValue={f?.study ?? "calendar"}
                 options={Object.keys(STUDY_LABELS)}
                 render={(o) => STUDY_LABELS[o] ?? o}
               />
               <Field
-                label="ترتیب"
+                label="Order"
                 name="position"
                 type="number"
                 defaultValue={String(f?.position ?? 0)}
               />
-              <Field
-                label="مسیر پیشنمایش"
-                name="preview_path"
-                defaultValue={f?.preview_path ?? ""}
-                placeholder="/previews/january-2027.png"
-              />
-              <Field
-                label="مسیر فایل دانلود"
-                name="download_path"
-                defaultValue={f?.download_path ?? ""}
-                placeholder="/files/january-2027.pdf"
-              />
-              <Field label="یا فایل را آپلود کنید (PDF/PNG، تا ۱۵ مگابایت)" name="file" type="file" />
-              <Field label="یا تصویر پیشنمایش را آپلود کنید" name="preview" type="file" />
+              <Extra>
+                <Field
+                  label="Preview path"
+                  name="preview_path"
+                  defaultValue={f?.preview_path ?? ""}
+                  placeholder="/previews/january-2027.png"
+                />
+                <Field
+                  label="Download path"
+                  name="download_path"
+                  defaultValue={f?.download_path ?? ""}
+                  placeholder="/files/january-2027.pdf"
+                />
+                <UploadField
+                  label="Or send the preview from your phone"
+                  folder="previews"
+                  targetName="preview_upload_path"
+                  accept="image/*"
+                  defaultValue={f?.preview_path ?? ""}
+                  hint="PNG, JPG or WebP, up to 25 MB. Goes straight to storage."
+                />
+                <UploadField
+                  label="Or send the download file from your phone"
+                  folder="files"
+                  targetName="download_upload_path"
+                  defaultValue={f?.download_path ?? ""}
+                  hint="PDF or PNG, up to 25 MB. Goes straight to storage."
+                />
+              </Extra>
             </>
           )}
-          action={saveImage}
-          labelOf={(f) => `${f.title} · ${STUDY_LABELS[f.study] ?? f.study}`}
         />
       </Panel>
 
-      {/* ── پیشنهادها ────────────────────────────────────────────────── */}
+      {/* ── picks ─────────────────────────────────────────────────────── */}
       <Panel
-        title="پیشنهادها"
-        hint="فقط لینک مستقیم فروشگاه. اگر لینک آمازون است، تیک بزنید تا متن افشاگری کنارش بیاید."
+        title="Picks"
+        hint="A shop link and your own words about it. If the link is an Amazon one, tick the box so the disclosure line sits next to it."
       >
         <ItemList
           items={(picks ?? []) as Pick[]}
           toggle={togglePick}
           remove={deletePick}
+          action={savePick}
+          addLabel="Add a pick"
+          labelOf={(k) => `${k.title} · ${k.category}`}
           renderFields={(k) => (
             <>
-              <Field label="عنوان" name="title" defaultValue={k?.title} required />
-              <Field label="نشانی صفحه" name="slug" defaultValue={k?.slug} required />
+              <Field label="Title" name="title" defaultValue={k?.title} required />
+              <Field label="Page address" name="slug" defaultValue={k?.slug} />
               <Field
-                label="ترتیب"
+                label="Order"
                 name="sort_order"
                 type="number"
                 defaultValue={String(k?.sort_order ?? 0)}
               />
-              <Field label="نام فروشگاه" name="store" defaultValue={k?.store ?? ""} />
+              <Field label="Shop name" name="store" defaultValue={k?.store ?? ""} />
               <Select
-                label="دسته"
+                label="Category"
                 name="category"
                 defaultValue={k?.category ?? "other"}
                 options={["planner", "frame", "supply", "other"]}
                 render={(o) => o}
               />
+              <Field label="Shop link (https)" name="url" defaultValue={k?.url} required />
               <Field
-                label="لینک فروشگاه (https)"
-                name="url"
-                defaultValue={k?.url}
+                label="Your note"
+                name="note"
+                defaultValue={k?.note}
+                textarea
                 required
+                hint="One or two lines about why it is on this list."
               />
-              <Field label="توضیح شما" name="note" defaultValue={k?.note} textarea required />
-              <Checkbox label="لینک آمازون است" name="is_amazon" defaultChecked={k?.is_amazon} />
-              <Field label="تصویر (اختیاری)" name="image" type="file" />
+              <Checkbox label="This is an Amazon link" name="is_amazon" defaultChecked={k?.is_amazon} />
+              <Extra>
+                <UploadField
+                  label="Image, if you have one"
+                  folder="picks"
+                  targetName="pick_upload_path"
+                  accept="image/*"
+                  defaultValue={k?.image_path ?? ""}
+                />
+              </Extra>
             </>
           )}
-          action={savePick}
-          labelOf={(k) => `${k.title} · ${k.category}`}
         />
       </Panel>
     </Shell>
-  );
-}
-
-/* ── Small building blocks ─────────────────────────────────────────────── */
-
-function summarize(events: EventRow[]) {
-  const map = new Map<string, { slug: string; downloads: number; clicks: number }>();
-  let downloads = 0;
-  let clicks = 0;
-  let subscribers = 0;
-
-  for (const e of events) {
-    if (e.type === "signup") {
-      subscribers += 1;
-      continue;
-    }
-    if (e.type === "download") downloads += 1;
-    if (e.type === "outbound_click") clicks += 1;
-    const slug = e.slug ?? "unknown";
-    const row = map.get(slug) ?? { slug, downloads: 0, clicks: 0 };
-    if (e.type === "download") row.downloads += 1;
-    if (e.type === "outbound_click") row.clicks += 1;
-    map.set(slug, row);
-  }
-
-  const top = [...map.values()].sort((a, b) => b.downloads + b.clicks - (a.downloads + a.clicks));
-  return { downloads, clicks, subscribers, total: events.length, top };
-}
-
-function Shell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
-  return (
-    <div
-      dir="rtl"
-      className={`mx-auto px-5 pt-10 pb-16 ${wide ? "max-w-3xl" : "max-w-md"} [font-family:var(--font-body)]`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Notice({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-ink/15 bg-blush/40 p-4 text-[13px] leading-relaxed">
-      {children}
-    </div>
-  );
-}
-
-function Stat({ label, value, note }: { label: string; value: number; note?: string }) {
-  return (
-    <div className="rounded-lg border border-ink/12 px-3 py-2.5">
-      <p className="font-heading text-[20px] tabular-nums">{value}</p>
-      <p className="text-[11px] tracking-[0.06em] text-ink/70">{label}</p>
-      {note && <p className="text-[9px] text-ink/45">{note}</p>}
-    </div>
-  );
-}
-
-function Panel({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="mt-10">
-      <h2 className="font-heading text-[18px]">{title}</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-ink/70">{hint}</p>
-      <div className="mt-3">{children}</div>
-    </section>
-  );
-}
-
-function Field({
-  label,
-  name,
-  defaultValue,
-  type = "text",
-  textarea,
-  required,
-  placeholder,
-}: {
-  label: string;
-  name: string;
-  defaultValue?: string;
-  type?: string;
-  textarea?: boolean;
-  required?: boolean;
-  placeholder?: string;
-}) {
-  const cls =
-    "mt-1 w-full rounded-lg border border-ink/20 bg-paper px-3 text-[14px] focus:border-red focus:outline-none";
-  return (
-    <label className="block">
-      <span className="font-heading text-[11px] tracking-[0.06em] text-ink/70">{label}</span>
-      {textarea ? (
-        <textarea
-          name={name}
-          defaultValue={defaultValue}
-          required={required}
-          rows={2}
-          placeholder={placeholder}
-          className={`${cls} py-2`}
-        />
-      ) : (
-        <input
-          name={name}
-          type={type}
-          defaultValue={defaultValue}
-          required={required}
-          placeholder={placeholder}
-          className={`${cls} min-h-10`}
-        />
-      )}
-    </label>
-  );
-}
-
-function Select({
-  label,
-  name,
-  defaultValue,
-  options,
-  render,
-}: {
-  label: string;
-  name: string;
-  defaultValue?: string;
-  options: string[];
-  render: (option: string) => string;
-}) {
-  return (
-    <label className="block">
-      <span className="font-heading text-[11px] tracking-[0.06em] text-ink/70">{label}</span>
-      <select
-        name={name}
-        defaultValue={defaultValue}
-        className="mt-1 min-h-10 w-full rounded-lg border border-ink/20 bg-paper px-3 text-[14px] focus:border-red focus:outline-none"
-      >
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {render(o)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function Checkbox({
-  label,
-  name,
-  defaultChecked,
-}: {
-  label: string;
-  name: string;
-  defaultChecked?: boolean;
-}) {
-  return (
-    <label className="flex items-center gap-2 text-[12.5px] text-ink/70">
-      <input
-        type="checkbox"
-        name={name}
-        defaultChecked={defaultChecked}
-        className="h-4 w-4 accent-[#9E0B0F]"
-      />
-      {label}
-    </label>
-  );
-}
-
-type ToggleFn = (formData: FormData) => Promise<void>;
-type RemoveFn = (formData: FormData) => Promise<void>;
-
-function ItemList<T extends { id: string; is_published: boolean }>({
-  items,
-  action,
-  toggle,
-  remove,
-  renderFields,
-  labelOf,
-}: {
-  items: T[];
-  action: (formData: FormData) => Promise<void>;
-  toggle: ToggleFn;
-  remove: RemoveFn;
-  renderFields: (item?: T) => React.ReactNode;
-  labelOf: (item: T) => string;
-}) {
-  return (
-    <div className="space-y-3">
-      <details className="rounded-lg border border-ink/15 bg-blush/25 p-3">
-        <summary className="cursor-pointer font-heading text-[13px]">+ افزودن</summary>
-        <form action={action} className="mt-3 grid gap-2.5 sm:grid-cols-2">
-          {renderFields()}
-          <div className="sm:col-span-2">
-            <Checkbox label="منتشر شود (روی سایت دیده شود)" name="is_published" defaultChecked />
-          </div>
-          <button className="min-h-10 rounded-full bg-red px-5 font-heading text-[11px] text-paper sm:col-span-2 sm:justify-self-start">
-            ذخیره
-          </button>
-        </form>
-      </details>
-
-      {items.map((item) => (
-        <div key={item.id} className="rounded-lg border border-ink/12 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-heading text-[13.5px]">{labelOf(item)}</p>
-            <div className="flex items-center gap-2">
-              <span
-                className={`rounded-full px-2 py-0.5 font-heading text-[9px] ${
-                  item.is_published ? "bg-blush text-red" : "bg-ink/8 text-ink/70"
-                }`}
-              >
-                {item.is_published ? "منتشرشده" : "پنهان"}
-              </span>
-              <form action={toggle}>
-                <input type="hidden" name="id" value={item.id} />
-                <input type="hidden" name="next" value={String(!item.is_published)} />
-                <button className="min-h-8 rounded-full border border-ink/20 px-2.5 text-[10.5px]">
-                  {item.is_published ? "پنهان کن" : "منتشر کن"}
-                </button>
-              </form>
-              <form action={remove}>
-                <input type="hidden" name="id" value={item.id} />
-                <button className="min-h-8 rounded-full border border-red/30 px-2.5 text-[10.5px] text-red">
-                  حذف
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <details className="mt-2">
-            <summary className="cursor-pointer text-[11px] text-ink/70">ویرایش</summary>
-            <form action={action} className="mt-2 grid gap-2.5 sm:grid-cols-2">
-              <input type="hidden" name="id" value={item.id} />
-              {renderFields(item)}
-              <div className="sm:col-span-2">
-                <Checkbox
-                  label="منتشر شود (روی سایت دیده شود)"
-                  name="is_published"
-                  defaultChecked={item.is_published}
-                />
-              </div>
-              <button className="min-h-10 rounded-full bg-ink px-5 font-heading text-[11px] text-paper sm:col-span-2 sm:justify-self-start">
-                بهروزرسانی
-              </button>
-            </form>
-          </details>
-        </div>
-      ))}
-    </div>
   );
 }

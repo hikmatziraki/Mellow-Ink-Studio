@@ -24,7 +24,7 @@ export default async function PicksPage() {
   const amazon = picks.some((p) => p.is_amazon);
 
   return (
-    <div className="wrap max-w-3xl py-10 sm:py-14">
+    <div className="wrap max-w-3xl py-8 sm:py-12">
       <header>
         <h1 className="type-h1">My picks</h1>
         <p className="type-body mt-3 max-w-xl">
@@ -50,12 +50,12 @@ export default async function PicksPage() {
         if (!items.length) return null;
 
         return (
-          <section key={group.key} className="mt-9">
-            <h2 className="type-h2 border-b border-ink/12 pb-2">{group.title}</h2>
+          <section key={group.key} className="panel mt-6 px-5 py-6 sm:px-7 sm:py-7">
+            <h2 className="type-h2">{group.title}</h2>
 
             <ul>
               {items.map((pick) => (
-                <li key={pick.id} className="border-b border-ink/8 py-4">
+                <li key={pick.id} className="hairline-soft py-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h3 className="type-h3">{pick.title}</h3>
                     <TrackedLink

@@ -74,6 +74,17 @@ export function CatMark({ className = "" }: MarkProps) {
   );
 }
 
+/** The cat's head on its own. At wordmark size the full body reads as a squiggle. */
+export function CatHead({ className = "" }: MarkProps) {
+  return (
+    <svg viewBox="80 17 53 55" className={className} {...base} strokeWidth={6}>
+      <path d="M88 55C84 49 86 40 90 36L92 21l9 10c3-2 6-2 9 1l5-12 3 18c1 12-7 22-18 22-6 0-10-2-12-5z" />
+      <path d="M94 45c2.2 2.2 4.6 2.2 6.8 0" strokeWidth={5} />
+      <path d="M102 51l2.2 1.8-2.2 1.6" strokeWidth={4.2} />
+    </svg>
+  );
+}
+
 export function PaperclipMark({ className = "" }: MarkProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base}>
